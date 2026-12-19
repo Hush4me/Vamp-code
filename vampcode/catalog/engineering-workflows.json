@@ -1,0 +1,74 @@
+[
+  {
+    "name": "engineering-systematic-debugging",
+    "description": "Isolate a defect across UI, transport and storage.",
+    "body": "Reproduce once with a fixed input and record expected versus actual output. Trace that input across each boundary with a correlation ID, redacting secrets. Find the first divergence. Change one variable to falsify the leading hypothesis. Add a failing test at that boundary before fixing it and rerun the original reproduction.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-vertical-tdd",
+    "description": "Build a feature one observable behavior at a time.",
+    "body": "List the public outcomes and choose the smallest useful path. Write one test through the public interface and run it to verify it fails for the intended reason. Implement only enough to pass. Repeat with a boundary case, then remove duplication while the suite remains green. Avoid mocks of internal helpers.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-worktree-isolation",
+    "description": "Keep an experiment separate from unfinished local changes.",
+    "body": "Inspect git status and git worktree list. Choose an unused branch and sibling directory. When branch creation is authorized, create the worktree from the agreed base and run a baseline test there. Keep the original checkout untouched. Before cleanup, report uncommitted files and unique commits and preserve any unfinished work.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-verification-evidence",
+    "description": "Check a completion claim against the exact build being delivered.",
+    "body": "Map each requested behavior to a command or interaction. Record the revision and artifact hash, then run those checks after the last edit. Include one negative path. Inspect the exit code and skipped tests. Separate observed results, inferred results and blocked checks in the handoff.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-requirements-interview",
+    "description": "Resolve consequential decisions before implementing a vague request.",
+    "body": "Read the existing behavior and examples first. Identify the decision that would change the data model or user journey most. Ask one concrete question with a recommended answer and its tradeoff. Turn the answer into a worked example including one failure path. Continue until the remaining decisions are reversible.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-spec-to-tickets",
+    "description": "Split a specification into independently verifiable work.",
+    "body": "Extract actors, triggers and outcomes. Slice by end-to-end user behavior, beginning with a thin path that exercises the riskiest dependency. Give each ticket a concrete fixture, acceptance check, exclusions and dependencies. Check the dependency graph for cycles. Draft locally unless issue publication was requested.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-domain-modeling",
+    "description": "Define business concepts and valid state transitions.",
+    "body": "Collect representative records and conflicting terms from tests, schema and UI. Build a glossary keyed to actual examples. For each transition identify the actor, guard, invariant and rejection behavior. Encode one impossible state as a type or validation rule and exercise it with a negative test.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-architecture-seams",
+    "description": "Find a refactoring boundary that removes repeated coordination.",
+    "body": "Trace two recent changes touching the same set of modules. Identify which policy callers must understand to use them correctly. Sketch a smaller interface that hides that policy and compare call sites before and after. Protect current behavior with a characterization test and migrate one caller before broadening the change.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-frontend-art-direction",
+    "description": "Turn an approved visual reference into consistent interface decisions.",
+    "body": "Identify the primary task and mark the reading order on a real screen. Sample type sizes, spacing intervals and semantic colors from the approved reference. Implement one representative interaction including focus, disabled and error states. Compare screenshots at narrow and wide widths and document intentional deviations.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-browser-journey",
+    "description": "Exercise an end-to-end workflow in an isolated browser profile.",
+    "body": "Create a disposable fixture and use role-based locators. Perform the action through the visible interface. Assert a durable result after reload and inspect console errors and failed requests. Repeat with an unavailable service and check recovery. Save a trace for failures without recording credentials.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-react-waterfalls",
+    "description": "Diagnose sequential network waits in React applications.",
+    "body": "Capture a cold navigation trace and mark request initiators. Separate true data dependencies from requests delayed by component mounting. Start independent reads together at the nearest shared owner. Preserve cancellation and individual failures. Compare the critical path and request count with the same cache conditions.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-component-composition",
+    "description": "Replace conflicting component flags with explicit composition.",
+    "body": "Inventory real prop combinations and identify contradictory states. Split structural variants into named children while keeping shared behavior in a single owner. Migrate the most complex call site first. Verify focus order, keyboard behavior and accessible names. Compare the resulting public API against the original combinations.",
+    "group": "Software engineering"
+  }
+]

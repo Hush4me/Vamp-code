@@ -49,7 +49,9 @@ Open **Skills**, search by task or filter by category, then select **Add to prom
 
 ### R10.1 development library
 
-The expanded picker contains **1,705 guides** including the six above. Related references are grouped for the engine so it can load one guide at a time.
+The expanded picker contains **1,717 guides** including the six above. Related references are grouped for the engine so it can load one guide at a time.
+
+The engineering collection includes original workflows informed by [Superpowers](https://github.com/obra/superpowers), [Matt Pocock’s skills](https://github.com/mattpocock/skills), [Anthropic’s skills](https://github.com/anthropics/skills) and [Vercel’s agent skills](https://github.com/vercel-labs/agent-skills). Search for systematic debugging, vertical TDD, worktree isolation, verification evidence, requirements interviews, spec slicing, domain modeling, architecture seams, frontend art direction, browser journeys, React waterfalls or component composition.
 
 | Collection | Guides |
 | --- | ---: |
@@ -59,7 +61,7 @@ The expanded picker contains **1,705 guides** including the six above. Related r
 | Rust | 130 |
 | JavaScript | 90 |
 | TypeScript | 80 |
-| Software engineering | 20 |
+| Software engineering | 32 |
 | Binary analysis | 14 |
 | [Rust Clippy](https://clippy.rust-lang.org/stable/index.html) lint references | 831 |
 
