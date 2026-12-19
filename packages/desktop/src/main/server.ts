@@ -49,6 +49,9 @@ export function preferAppEnv(userDataPath: string) {
     OPENCODE_EXPERIMENTAL_ICON_DISCOVERY: "true",
     OPENCODE_EXPERIMENTAL_FILEWATCHER: "true",
     OPENCODE_CLIENT: "desktop",
+    XDG_CONFIG_HOME: process.env.XDG_CONFIG_HOME ?? join(userDataPath, "config"),
+    XDG_DATA_HOME: process.env.XDG_DATA_HOME ?? join(userDataPath, "data"),
+    XDG_CACHE_HOME: process.env.XDG_CACHE_HOME ?? join(userDataPath, "cache"),
     XDG_STATE_HOME: process.env.XDG_STATE_HOME ?? userDataPath,
   })
   return shellEnv

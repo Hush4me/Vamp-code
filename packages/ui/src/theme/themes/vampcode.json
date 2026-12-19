@@ -1,0 +1,77 @@
+{
+  "$schema": "https://opencode.ai/desktop-theme.json",
+  "name": "Vampcode",
+  "id": "vampcode",
+  "light": {
+    "palette": {
+      "neutral": "#fffafb",
+      "ink": "#20151a",
+      "primary": "#aa0f30",
+      "accent": "#8e2152",
+      "interactive": "#ad1334",
+      "success": "#136746",
+      "warning": "#844c06",
+      "error": "#ac3023",
+      "info": "#255b8b"
+    },
+    "overrides": {
+      "button-primary-base": "#aa0f30",
+      "border-focus": "#aa0f30",
+      "text-interactive-base": "#a11231",
+      "syntax-comment": "#74646b",
+      "syntax-keyword": "#a11231",
+      "syntax-property": "#784084",
+      "syntax-string": "#15664f",
+      "syntax-constant": "#285783",
+      "syntax-primitive": "#91421b"
+    },
+    "v2Overrides": {
+      "v2-text-text-accent": "#a11231",
+      "v2-text-text-accent-hover": "#790b24",
+      "v2-border-border-focus": "#aa0f30"
+    }
+  },
+  "dark": {
+    "palette": {
+      "neutral": "#0b0a0c",
+      "ink": "#fff8fa",
+      "primary": "#f63351",
+      "interactive": "#ee2643",
+      "accent": "#f35f91",
+      "success": "#65d5a1",
+      "warning": "#efb563",
+      "error": "#ff7254",
+      "info": "#8ebfff",
+      "diffAdd": "#5ccc98",
+      "diffDelete": "#ff646f"
+    },
+    "overrides": {
+      "background-base": "#0b0a0c",
+      "background-weak": "#100e11",
+      "background-strong": "#161417",
+      "button-primary-base": "#ff5066",
+      "border-focus": "#ff6379",
+      "border-interactive-focus": "#ff6379",
+      "text-base": "#eee7ea",
+      "text-weak": "#beb4bb",
+      "text-weaker": "#a499a0",
+      "text-interactive-base": "#ff7b8a",
+      "icon-interactive-base": "#ff667b",
+      "syntax-comment": "#aaa0a8",
+      "syntax-keyword": "#ff7188",
+      "syntax-property": "#efb4e8",
+      "syntax-string": "#94deb5",
+      "syntax-constant": "#a3ceff",
+      "syntax-primitive": "#ffb580",
+      "syntax-type": "#ffda9c",
+      "syntax-diff-add": "#76dfa9",
+      "syntax-diff-delete": "#ff8592"
+    },
+    "v2Overrides": {
+      "v2-text-text-accent": "#ff7b8a",
+      "v2-text-text-accent-hover": "#ffadba",
+      "v2-border-border-focus": "#ff6379",
+      "v2-background-bg-accent": "#ce1536"
+    }
+  }
+}

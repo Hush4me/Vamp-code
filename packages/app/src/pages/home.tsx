@@ -1,3 +1,4 @@
+import { Logo, Nightfall } from "@opencode-ai/ui/logo"
 import { ScrollView } from "@opencode-ai/ui/scroll-view"
 import { createHomeController } from "./home/home-controller"
 import { createHomeProjectsController } from "./home/home-projects-controller"
@@ -17,10 +18,11 @@ export function NewHome() {
   return (
     <div
       class={`
-        m-2 min-h-0 flex-1 self-stretch overflow-hidden rounded-[10px]
+        vamp-home relative m-2 min-h-0 flex-1 self-stretch overflow-hidden rounded-[10px]
         bg-v2-background-bg-base shadow-[var(--v2-elevation-raised)]
       `}
     >
+      <Nightfall controls />
       <ScrollView
         class="h-full [container-type:size]"
         thumbContainer={scroll.viewport.thumbTrack}
@@ -31,10 +33,11 @@ export function NewHome() {
       >
         <div
           class={`
-            mx-auto grid min-h-full w-full max-w-[1080px] grid-rows-[auto_minmax(0,1fr)_auto] gap-4 px-3
+            relative mx-auto grid min-h-full w-full max-w-[1080px] grid-rows-[auto_minmax(0,1fr)_auto] gap-4 px-3 pt-12 lg:pt-0
             lg:grid-cols-[280px_minmax(0,720px)] lg:grid-rows-1 lg:gap-8 lg:px-6
           `}
         >
+          <Logo class="absolute left-4 top-6 w-36 lg:left-7 lg:top-12 lg:w-44" />
           <HomeProjects projects={projects} scroll={scroll} />
           <HomeSessions sessions={sessions} search={search} scroll={scroll} />
           <HomeUtilityNav

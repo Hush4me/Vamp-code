@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="512" height="512">
+  <title>Vampcode</title>
+  <rect width="128" height="128" rx="26" fill="#0D0D10"/>
+  <path d="M12 22L49 32L64 74L79 32L116 22L94 82L94 53L64 111L34 53L34 82Z" fill="#F42042"/>
+</svg>

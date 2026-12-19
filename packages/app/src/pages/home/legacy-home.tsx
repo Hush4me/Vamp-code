@@ -67,7 +67,7 @@ export function LegacyHome() {
 
   return (
     <div class="mx-auto mt-55 w-full md:w-auto px-4">
-      <Logo class="md:w-xl opacity-12" />
+      <Logo class="mx-auto w-full max-w-[344px] md:w-[344px]" />
       <Button
         size="large"
         variant="ghost"

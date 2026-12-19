@@ -1,62 +1,90 @@
-import { type ComponentProps } from "solid-js"
+import { createSignal, For, onMount, Show, type ComponentProps } from "solid-js"
 
-export const Mark = (props: { class?: string }) => {
-  return (
-    <svg
-      data-component="logo-mark"
-      classList={{ [props.class ?? ""]: !!props.class }}
-      viewBox="0 0 16 20"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path data-slot="logo-logo-mark-shadow" d="M12 16H4V8H12V16Z" fill="var(--icon-weak-base)" />
-      <path data-slot="logo-logo-mark-o" d="M12 4H4V16H12V4ZM16 20H0V0H16V20Z" fill="var(--icon-strong-base)" />
-    </svg>
-  )
+const fang = "M12 22L49 32L64 74L79 32L116 22L94 82L94 53L64 111L34 53L34 82Z"
+
+function ridge(depth: number) {
+  const points = Array.from({ length: 481 }, (_, i) => {
+    const x = i / 480
+    const t = 15 * x + depth * 4
+    const peaks = Math.abs(2 * x - 1) ** 2
+    const detail = Math.sin(t * 4) * 12 + Math.sin(t * 11) * 5 + Math.sin(t * 41) * 3
+    const y = 622 + depth * 40 - peaks * (238 - depth * 25) + Math.sin(t) * 34 + detail
+    return [i * 3, Math.round(y)].join(",")
+  })
+  return "M0 800 L" + points.join(" ") + " L1440 800Z"
 }
 
-export const Splash = (props: Pick<ComponentProps<"svg">, "ref" | "class">) => {
-  return (
-    <svg
-      ref={props.ref}
-      data-component="logo-splash"
-      classList={{ [props.class ?? ""]: !!props.class }}
-      viewBox="0 0 80 100"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path d="M60 80H20V40H60V80Z" fill="var(--icon-base)" />
-      <path d="M60 20H20V80H60V20ZM80 100H0V0H80V100Z" fill="var(--icon-strong-base)" />
-    </svg>
-  )
+const mountains = ["#631226", "#420b1c", "#270b15", "#140911", "#09080b"].map((fill,i) => ({fill, d:ridge(i)}))
+
+const [paused, pause] = createSignal(false)
+export function Nightfall(props: {controls?: boolean}) {
+  onMount(() => pause(localStorage.getItem("vampcode.motion") === "off"))
+  return <>
+    <div class="nightfall" aria-hidden="true" data-paused={paused()}>
+      <div class="blood-moon">
+        <For each={[0,1,2,3,4]}>{i =>
+          <svg class="night-wing" style={{"animation-delay": `-${i * 3.7}s`, top:`${i*12 + 18}%`, width:`${9+i*2}%`}} viewBox="0 0 60 28">
+            <path fill="#170912" d="M0 1Q19 4 26 12L27 7L30 10L33 7L34 12Q41 4 60 1Q49 8 50 17Q36 14 30 27Q24 14 10 17Q11 8 0 1Z" />
+          </svg>
+        }</For>
+      </div>
+      <svg width="100%" height="100%" viewBox="0 0 1440 800" preserveAspectRatio="none">
+        <For each={Array.from({length:130}, (_,i)=>i+1)}>{i =>
+          <circle cx={(i*i*31.29)%1440} cy={(i*137.71)%640} r={i%4===0?1.15:0.65} opacity={0.19+(i%7)*0.07} fill="#ffc3ba"/>
+        }</For>
+        <For each={mountains}>{layer => <path {...layer}/>}</For>
+      </svg>
+      <div class="vamp-mist" />
+    </div>
+    <Show when={props.controls}>
+      <button type="button" class="night-control" title={paused() ? "Play background" : "Pause background"}
+        aria-label={paused() ? "Play background" : "Pause background"}
+        onClick={() => {
+          pause(!paused())
+          localStorage.setItem("vampcode.motion", paused() ? "off" : "on")
+        }}>
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d={paused() ? "M5 3L17 10L5 17Z" : "M5 4H8V16H5ZM12 4H15V16H12Z"}/>
+        </svg>
+      </button>
+    </Show>
+  </>
 }
 
-export const Logo = (props: { class?: string }) => {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 234 42"
-      fill="none"
-      classList={{ [props.class ?? ""]: !!props.class }}
-    >
-      <g>
-        <path d="M18 30H6V18H18V30Z" fill="var(--icon-weak-base)" />
-        <path d="M18 12H6V30H18V12ZM24 36H0V6H24V36Z" fill="var(--icon-base)" />
-        <path d="M48 30H36V18H48V30Z" fill="var(--icon-weak-base)" />
-        <path d="M36 30H48V12H36V30ZM54 36H36V42H30V6H54V36Z" fill="var(--icon-base)" />
-        <path d="M84 24V30H66V24H84Z" fill="var(--icon-weak-base)" />
-        <path d="M84 24H66V30H84V36H60V6H84V24ZM66 18H78V12H66V18Z" fill="var(--icon-base)" />
-        <path d="M108 36H96V18H108V36Z" fill="var(--icon-weak-base)" />
-        <path d="M108 12H96V36H90V6H108V12ZM114 36H108V12H114V36Z" fill="var(--icon-base)" />
-        <path d="M144 30H126V18H144V30Z" fill="var(--icon-weak-base)" />
-        <path d="M144 12H126V30H144V36H120V6H144V12Z" fill="var(--icon-strong-base)" />
-        <path d="M168 30H156V18H168V30Z" fill="var(--icon-weak-base)" />
-        <path d="M168 12H156V30H168V12ZM174 36H150V6H174V36Z" fill="var(--icon-strong-base)" />
-        <path d="M198 30H186V18H198V30Z" fill="var(--icon-weak-base)" />
-        <path d="M198 12H186V30H198V12ZM204 36H180V6H198V0H204V36Z" fill="var(--icon-strong-base)" />
-        <path d="M234 24V30H216V24H234Z" fill="var(--icon-weak-base)" />
-        <path d="M216 12V18H228V12H216ZM234 24H216V30H234V36H210V6H234V24Z" fill="var(--icon-strong-base)" />
-      </g>
-    </svg>
-  )
-}
+export const Mark = (props: { class?: string }) => (
+  <svg data-component="logo-mark" class={props.class} viewBox="0 0 128 128" role="img" aria-label="Vampcode">
+    <path d={fang} fill="#f42042" />
+  </svg>
+)
+
+export const Splash = (props: Pick<ComponentProps<"svg">, "ref" | "class">) => (
+  <svg
+    ref={props.ref}
+    data-component="logo-splash"
+    class={props.class?.replace(/\b(animate-pulse|opacity-50)\b/g, "")}
+    viewBox="0 0 128 128"
+    role="img"
+    aria-label="Vampcode"
+  >
+    <path d={fang} fill="#f42042" />
+    <path data-slot="trace" d={fang} pathLength="1" fill="none" stroke="#ffadb7" stroke-width="2" />
+  </svg>
+)
+
+export const Logo = (props: { class?: string }) => (
+  <svg data-component="vampcode" class={props.class} viewBox="0 0 234 42" role="img" aria-label="Vampcode">
+    <g transform="scale(.328125)">
+      <path d={fang} fill="#f42042" />
+    </g>
+    <g fill="var(--v2-text-text-base, var(--icon-strong-base))" fill-rule="evenodd">
+      <path d="M43 10H49L54 26L59 10H65L57 32H51Z" />
+      <path d="M63 32L71 10H78L86 32H80L78.6 27H70.4L69 32ZM72 22H77L74.5 14Z" />
+      <path d="M89 32V10H95L101 21L107 10H113V32H108V19L101 31L94 19V32Z" />
+      <path d="M118 32V10H134L138 14V22L134 26H123.5V32ZM123.5 15V21H131L132.5 19.5V16.5L131 15Z" />
+      <path d="M160 10L158 15H148L146.5 16.5V25.5L148 27H158L160 32H145L141 28V14L145 10Z" />
+      <path d="M167 10H180L184 14V28L180 32H167L163 28V14ZM170 15L168.5 16.5V25.5L170 27H177L178.5 25.5V16.5L177 15Z" />
+      <path d="M189 10H204L210 16V26L204 32H189ZM194.5 15V27H202L204.5 24.5V17.5L202 15Z" />
+      <path d="M215 10H234L232 15H220.5V18.5H231V23.5H220.5V27H234L232 32H215Z" />
+    </g>
+  </svg>
+)

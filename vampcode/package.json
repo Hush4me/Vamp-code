@@ -1,0 +1,10 @@
+{
+  "name": "vampcode-windows",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@electron/asar": "4.3.4",
+    "rcedit": "5.0.2"
+  }
+}
