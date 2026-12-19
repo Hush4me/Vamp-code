@@ -1,13 +1,13 @@
 <p align="center">
-  <img src="vampcode/showcase/nocturne.svg" width="100%" alt="Vampcode · Nocturne R5" />
+  <img src="vampcode/showcase/nocturne.svg" width="100%" alt="Vampcode · Nocturne R6" />
 </p>
 
 <p align="center"><strong>A Windows coding workspace built on OpenCode.</strong><br/>
 Pick a model, set its reasoning effort, and bring your own project instructions into chat.</p>
 
 <p align="center">
-  <a href="https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r5/Vampcode-Nocturne-2.6.4-Preview-r5-x64.exe"><strong>Download R5 for Windows x64</strong></a> &nbsp; · &nbsp;
-  <a href="https://github.com/Hush4me/Vamp-code/releases/tag/nocturne-r5">Release notes</a> &nbsp; · &nbsp;
+  <a href="https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r6/Vampcode-Nocturne-2.6.4-Preview-r6-x64.exe"><strong>Download R6 for Windows x64</strong></a> &nbsp; · &nbsp;
+  <a href="https://github.com/Hush4me/Vamp-code/releases/tag/nocturne-r6">Release notes</a> &nbsp; · &nbsp;
   <a href="#build-from-source">Build from source</a> &nbsp; · &nbsp;
   <a href="https://github.com/Hush4me/Vamp-code/issues">Report a bug</a>
 </p>
@@ -24,23 +24,23 @@ Choose a theme in **Settings → General → Appearance**. The scene continues b
 
 ## Your first session
 
-1. Close any running Vampcode Preview window and run the [unsigned Windows installer](https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r5/Vampcode-Nocturne-2.6.4-Preview-r5-x64.exe). R5 bundles the OpenCode **2.6.4** engine. Windows may still display **1.3.0** in Installed Apps.
+1. Close any running Vampcode Preview window and run the [unsigned Windows installer](https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r6/Vampcode-Nocturne-2.6.4-Preview-r6-x64.exe). R6 bundles the OpenCode **2.6.4** engine. Windows may still display **1.3.0** in Installed Apps.
 2. Open a project folder and select a model from a connected provider. The control beside the model shows its available reasoning levels. **Fixed** means the model exposes no adjustable effort.
 3. Select **Skills** to find a guide, insert it into your draft, and review what will be sent. Try asking the model to trace a failing test before editing its code.
 
 When you reopen Vampcode after working in a chat, the logo settles above a fresh composer. Your previous conversation stays in its tab. If you left a draft open, Vampcode restores it in place.
 
 <details>
-<summary><strong>Verify the R5 installer in PowerShell</strong></summary>
+<summary><strong>Verify the R6 installer in PowerShell</strong></summary>
 
 Run this command from the download folder and compare the result with the SHA-256 below.
 
 ```powershell
-Get-FileHash .\Vampcode-Nocturne-2.6.4-Preview-r5-x64.exe -Algorithm SHA256
+Get-FileHash .\Vampcode-Nocturne-2.6.4-Preview-r6-x64.exe -Algorithm SHA256
 ```
 
 ```text
-0a514f2967f036ab3a9620462b4f11048527d34c80cd13e0d175659e578983c0
+d96d5d247a760df93bfcc6bbb74c88468f4dbe0d77d140f933d658e585db212c
 ```
 
 </details>
@@ -77,7 +77,7 @@ Include the commands you ran and any checks you could not complete.
 Use Windows x64 with Git, Bun 1.5, Node.js 26 with npm, 7-Zip and NSIS 3.13. Adjust the tool paths to match your installation.
 
 ```powershell
-git clone --branch nocturne-r5 https://github.com/Hush4me/Vamp-code.git
+git clone --branch nocturne-r6 https://github.com/Hush4me/Vamp-code.git
 Set-Location Vamp-code
 .\vampcode\build.ps1 -SevenZip 'C:\Program Files\7-Zip\7z.exe' -NSIS 'C:\Program Files (x86)\NSIS\makensis.exe'
 ```
