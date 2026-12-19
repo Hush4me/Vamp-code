@@ -9,6 +9,23 @@
     <script id="oc-theme-preload-script" src="./oc-theme-preload.js"></script>
   </head>
   <body class="antialiased overscroll-none text-12-regular overflow-hidden">
+    <style>
+      #arrival { position:fixed; inset:0; z-index:2147483647; display:grid; place-content:center; justify-items:center; gap:20px; background:radial-gradient(ellipse at 50% 95%,#510c1e,transparent 63%),#0b090d; color:white; font:14px "Segoe UI",sans-serif }
+      #arrival svg { width:130px; fill:#f42042; stroke:#ff7188; stroke-width:1; stroke-dasharray:1; animation:fang-in 1.25s ease-out both }
+      #arrival strong { font-size:32px; letter-spacing:4px; animation:welcome-in .65s .4s both }
+      #arrival button { color:#fff; background:#ae1031; padding:10px 24px; border-radius:7px; cursor:pointer }
+      #arrival button:disabled { background:transparent; color:#f0c9d1 }
+      #arrival.leaving { opacity:0; transition:opacity .3s }
+      @keyframes fang-in { from {stroke-dashoffset:1;fill:transparent;transform:translateY(-26px) scale(.72)} 55% {fill:transparent} to {stroke-dashoffset:0} }
+      @keyframes welcome-in { from {opacity:0;transform:translateY(14px)} }
+      @media(prefers-reduced-motion:reduce){#arrival * {animation:none!important}}
+    </style>
+    <section id="arrival" aria-label="Welcome to Vampcode">
+      <svg viewBox="0 0 128 128" aria-hidden="true"><path pathLength="1" d="M12 22L49 32L64 74L79 32L116 22L94 82L94 53L64 111L34 53L34 82Z"/></svg>
+      <strong>VAMPCODE</strong>
+      <button disabled>Opening workspace…</button>
+    </section>
+    <script type="module" src="./welcome.ts"></script>
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root" class="flex flex-col h-dvh"></div>
     <script src="./index.tsx" type="module"></script>

@@ -1,0 +1,14 @@
+.vc-choose,.vc-picker button { cursor:pointer; padding:6px 12px; border-radius:6px; color:var(--text-base); background:var(--background-strong); transition:background .16s; }
+.vc-choose { max-width:36vw; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.vc-picker { width:min(480px,94vw); margin:auto; padding:20px; border:1px solid var(--border-base); border-radius:14px; background:var(--background-base); color:var(--text-base); font-size:14px; line-height:1.5; }
+.vc-picker[open] { display:grid; gap:14px; }
+.vc-picker::backdrop { background:#050207bd; }
+.vc-picker header,.vc-picker section button { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.vc-picker section { max-height:40vh; overflow:auto; }
+.vc-picker section button { width:100%; text-align:left; margin-bottom:3px; }
+.vc-picker input { width:100%; accent-color:#f42042; }
+.vc-picker input[type=search] { padding:10px; background:var(--background-strong); border-radius:6px; }
+.vc-picker input[type=range] { display:block; appearance:auto; margin-top:12px; cursor:pointer; }
+.vc-picker button[aria-pressed=true],.vc-picker header button { background:#ab1030; color:white; }
+.vc-choose:hover,.vc-picker button:hover,.vc-picker :focus-visible,.vc-choose:focus-visible { outline:2px solid var(--border-focus); outline-offset:-2px; }
+@media(prefers-reduced-motion:no-preference){.vc-picker[open]{animation:rise-in .22s ease-out}}

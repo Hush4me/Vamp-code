@@ -1,0 +1,86 @@
+[
+  {
+    "name": "analysis-pe-coff-members",
+    "description": "Inspect a static library to diagnose unresolved externals.",
+    "body": "# Inspect a static library to diagnose unresolved externals.\n\nUse an authorized local artifact. Keep the original read-only.\n\nUse DUMPBIN /LINKERMEMBER:2 to find the decorated name and member index. Inspect the corresponding object headers and symbol table. Distinguish definition, declaration and import thunk. Check the actual library search order in the link log.\n\n## Verification\n\nBuild a minimal consumer for the same architecture and verify that the expected object supplies the symbol.\n\nReference: https://learn.microsoft.com/en-us/cpp/build/reference/dumpbin-options?view=msvc-170",
+    "group": "Binary analysis"
+  },
+  {
+    "name": "analysis-pe-compiler-output",
+    "description": "Compare optimized compiler output with corresponding C++ source.",
+    "body": "# Compare optimized compiler output with corresponding C++ source.\n\nUse an authorized local artifact. Keep the original read-only.\n\nUse the project listing file or DUMPBIN /DISASM on an owned test object. Match symbols and source lines before comparing calls, loop structure and inlining. Note optimization settings, target CPU and link-time optimization. Never equate missing calls with missing behavior without checking inlining.\n\n## Verification\n\nCompile the same small function with optimizations disabled and enabled. Compare outputs and measure performance separately.\n\nReference: https://learn.microsoft.com/en-us/cpp/build/reference/dumpbin-options?view=msvc-170",
+    "group": "Binary analysis"
+  },
+  {
+    "name": "analysis-pe-exception-stack",
+    "description": "Reconstruct a user-mode exception stack from a crash dump.",
+    "body": "# Reconstruct a user-mode exception stack from a crash dump.\n\nUse an authorized local artifact. Keep the original read-only.\n\nOpen a local, authorized dump with matching symbols. Start with !analyze -v, then .ecxr and kv. Separate the exception site from earlier application calls. Record the first relevant owned frame and distinguish captured data from hypotheses. Avoid publishing memory contents.\n\n## Verification\n\nCompare a second reproduction and group by module, build and relative offset. Verify the fix with the same input.\n\nReference: https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/analyzing-a-user-mode-dump-file",
+    "group": "Binary analysis"
+  },
+  {
+    "name": "analysis-pe-export-abi",
+    "description": "Check DLL export compatibility against an older client.",
+    "body": "# Check DLL export compatibility against an older client.\n\nUse an authorized local artifact. Keep the original read-only.\n\nCompare DUMPBIN /EXPORTS from both builds by name, ordinal and forwarder target. Retain decorated names next to readable C++ signatures. Cross-check the header and import library, including calling convention and layout. Stable names alone cannot prove ABI compatibility.\n\n## Verification\n\nLink a minimal consumer against the old import library and test the owned replacement in a separate test folder.\n\nReference: https://learn.microsoft.com/en-us/cpp/build/reference/dumpbin-options?view=msvc-170",
+    "group": "Binary analysis"
+  },
+  {
+    "name": "analysis-pe-imports",
+    "description": "Map direct and delayed native dependencies without running an executable.",
+    "body": "# Map direct and delayed native dependencies without running an executable.\n\nUse an authorized local artifact. Keep the original read-only.\n\nCollect DUMPBIN /IMPORTS and /DEPENDENTS on a local artifact. Separate direct imports, delay-load entries, API-set contracts and forwarded exports. Record names or ordinals with their modules. Mark dynamically loaded libraries unknown unless supported by source or an existing trace.\n\n## Verification\n\nCompare with the dependency manifest. Distinguish a transitive missing DLL from a missing entry point.\n\nReference: https://learn.microsoft.com/en-us/cpp/build/reference/dumpbin-options?view=msvc-170",
+    "group": "Binary analysis"
+  },
+  {
+    "name": "analysis-pe-machine",
+    "description": "Identify the architecture of a Windows EXE, DLL or OBJ.",
+    "body": "# Identify the architecture of a Windows EXE, DLL or OBJ.\n\nUse an authorized local artifact. Keep the original read-only.\n\nUse DUMPBIN /HEADERS on the file and each failing dependency. Read Machine separately from Optional Header magic. A PE32+ image alone does not establish x64. Report x86, x64, ARM64 or hybrid metadata exactly as emitted. For managed assemblies also check CLR flags before predicting process bitness.\n\n## Verification\n\nCompare an x64 client with an x86 test DLL and document the mismatch before replacing the package.\n\nReference: https://learn.microsoft.com/en-us/windows/win32/debug/pe-format",
+    "group": "Binary analysis"
+  },
+  {
+    "name": "analysis-pe-managed",
+    "description": "Distinguish managed, native and mixed-mode Windows binaries.",
+    "body": "# Distinguish managed, native and mixed-mode Windows binaries.\n\nUse an authorized local artifact. Keep the original read-only.\n\nCompare DUMPBIN /CLRHEADER and /HEADERS. Check CLR metadata, IL-only indicators and native entry points. Inspect runtimeconfig and deployment artifacts before inferring the runtime from a host executable. Treat single-file hosts separately.\n\n## Verification\n\nCompare a known managed library, a native fixture and a framework-dependent host. Report unresolved classification explicitly.\n\nReference: https://learn.microsoft.com/en-us/cpp/build/reference/dumpbin-options?view=msvc-170",
+    "group": "Binary analysis"
+  },
+  {
+    "name": "analysis-pe-manifest",
+    "description": "Diagnose desktop DPI and compatibility differences from build artifacts.",
+    "body": "# Diagnose desktop DPI and compatibility differences from build artifacts.\n\nUse an authorized local artifact. Keep the original read-only.\n\nInspect the embedded application manifest and any deployment manifest in a read-only resource viewer. Compare DPI awareness, supported OS declarations and common controls dependencies against the project manifest. Check actual runtime DPI configuration in owned source.\n\n## Verification\n\nMove a test window between 100% and 150% monitors. Record scaling and layout separately from font rasterization.\n\nReference: https://learn.microsoft.com/en-us/windows/win32/debug/pe-format",
+    "group": "Binary analysis"
+  },
+  {
+    "name": "analysis-pe-resources",
+    "description": "Inventory Windows resources and identify localization regressions.",
+    "body": "# Inventory Windows resources and identify localization regressions.\n\nUse an authorized local artifact. Keep the original read-only.\n\nWalk the resource hierarchy by type, identifier and language with a read-only resource viewer. Preserve numeric identifiers. Compare version information, manifests, strings and icon groups against the build inputs. Distinguish UI language fallback from missing resources.\n\n## Verification\n\nVerify the expected locale and default fallback using two language settings. Check small and large icons independently.\n\nReference: https://learn.microsoft.com/en-us/windows/win32/debug/pe-format",
+    "group": "Binary analysis"
+  },
+  {
+    "name": "analysis-pe-rva",
+    "description": "Translate a crash RVA to a section and file position.",
+    "body": "# Translate a crash RVA to a section and file position.\n\nUse an authorized local artifact. Keep the original read-only.\n\nUse the exact module build. Subtract the recorded loaded base from the fault address. Locate the containing section by virtual address and check the delta against the raw data size. Only for file-backed bytes add the delta to PointerToRawData. Reject truncation, gaps and arithmetic overflow.\n\n## Verification\n\nRound-trip a known symbol offset and verify a zero-filled tail returns no file position.\n\nReference: https://learn.microsoft.com/en-us/windows/win32/debug/pe-format",
+    "group": "Binary analysis"
+  },
+  {
+    "name": "analysis-pe-sections",
+    "description": "Explain size changes between two Windows builds.",
+    "body": "# Explain size changes between two Windows builds.\n\nUse an authorized local artifact. Keep the original read-only.\n\nGroup section headers by name, virtual size, raw size and characteristics. Compare raw bytes for disk cost and virtual size for mapped data. Report alignment, zero-fill and non-section data separately. Match build type, linker flags and target architecture before attributing growth to code.\n\n## Verification\n\nUse a release build with one extra embedded resource. Verify growth lands in the resource contribution.\n\nReference: https://learn.microsoft.com/en-us/windows/win32/debug/pe-format",
+    "group": "Binary analysis"
+  },
+  {
+    "name": "analysis-pe-symbol-match",
+    "description": "Resolve incorrect PDB or source matches in a Windows crash report.",
+    "body": "# Resolve incorrect PDB or source matches in a Windows crash report.\n\nUse an authorized local artifact. Keep the original read-only.\n\nIdentify the exact crashing module version, architecture and timestamp. Compare its CodeView PDB identity and age with candidate build artifacts. Inspect symbol status using lm v in WinDbg. Avoid forced symbol loads. Record missing private symbols as a limit on line-level conclusions.\n\n## Verification\n\nConfirm two known frames resolve against the recorded build. A neighboring build must be rejected.\n\nReference: https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/analyzing-a-user-mode-dump-file",
+    "group": "Binary analysis"
+  },
+  {
+    "name": "analysis-pe-thread-hang",
+    "description": "Differentiate a UI wait from CPU-bound work using two hang dumps.",
+    "body": "# Differentiate a UI wait from CPU-bound work using two hang dumps.\n\nUse an authorized local artifact. Keep the original read-only.\n\nCompare ~* kb across two snapshots of the same process. Identify the window thread, relevant task workers and any shared wait chain. A repeated wait alone is not proof of deadlock. Distinguish message-loop idle time from a blocked synchronous call.\n\n## Verification\n\nReproduce with timestamps around the suspect operation and verify UI message processing resumes after the change.\n\nReference: https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/analyzing-a-user-mode-dump-file",
+    "group": "Binary analysis"
+  },
+  {
+    "name": "analysis-pe-version-trace",
+    "description": "Trace a packaged binary back to a release build.",
+    "body": "# Trace a packaged binary back to a release build.\n\nUse an authorized local artifact. Keep the original read-only.\n\nInventory product version, file version, original filename and architecture. Correlate the artifact hash with the release manifest and PDB identity. Treat version strings as metadata, not proof of origin. Report discrepancies without executing unknown files.\n\n## Verification\n\nCheck both a packaged executable and its extracted payload against their respective release records.\n\nReference: https://learn.microsoft.com/en-us/windows/win32/debug/pe-format",
+    "group": "Binary analysis"
+  }
+]

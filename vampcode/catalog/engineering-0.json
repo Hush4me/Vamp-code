@@ -1,0 +1,122 @@
+[
+  {
+    "name": "engineering-accessibility-keyboard",
+    "description": "Review keyboard operation in a desktop dialog",
+    "body": "# Review keyboard operation in a desktop dialog\n\nTrace initial focus, tab order, submit, cancellation and return focus. Check accessible names and state announcements. Ensure destructive actions are not selected by default and focus stays visible at high zoom.\n\n## Verify\n\nUse only Tab, Shift+Tab, Enter, arrows and Escape. Repeat with results empty, content loading and system reduced motion enabled.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-api-evolution",
+    "description": "Evolve a public API without breaking existing clients",
+    "body": "# Evolve a public API without breaking existing clients\n\nInventory consumers and exported types. Classify changes to required fields, enum values, error codes and defaults. Introduce additive fields first. Give callers a migration path before retiring old behavior.\n\n## Verify\n\nRun a recorded old client against the new implementation, and a new client against an old fixture. Check null, omitted and unknown fields separately.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-backpressure",
+    "description": "Bound work in a producer and consumer pipeline",
+    "body": "# Bound work in a producer and consumer pipeline\n\nMeasure arrival and service rates separately. Set a maximum in-flight count using measured memory per item. Choose blocking, rejection or durable queuing explicitly. Propagate cancellation through producers and consumers.\n\n## Verify\n\nOverload the slowest stage, stop input and verify queue depth remains bounded and drains without losing acknowledged work.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-cache-invalidation",
+    "description": "Specify freshness and invalidation for cached data",
+    "body": "# Specify freshness and invalidation for cached data\n\nWrite the complete cache key including tenant and version dimensions. Decide how long stale reads are acceptable and when a write invalidates related keys. Prevent simultaneous misses from overwhelming the origin.\n\n## Verify\n\nRace a slow fill with a newer write. Verify stale work cannot replace fresh data and that a failed fill can be retried.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-code-review",
+    "description": "Review a change for correctness and maintainability",
+    "body": "# Review a change for correctness and maintainability\n\nRead the stated intent and compare the diff against the merge base. Follow changes through callers, persistent data and recovery paths. Prioritize reproducible correctness defects. Keep style observations separate.\n\n## Verify\n\nFor each finding provide file, location, failing scenario, consequence and a minimal test. State what was actually run and what remains unverified.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-dependency-upgrade",
+    "description": "Upgrade a project dependency with a bounded diff",
+    "body": "# Upgrade a project dependency with a bounded diff\n\nIdentify direct and transitive consumers. Read version-specific migration notes and check runtime support. Change the narrowest dependency declaration, regenerate the lockfile with the project manager and inspect unrelated resolution churn.\n\n## Verify\n\nBuild from a clean install, exercise affected imports and verify the previous version can be restored from version control.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-event-order",
+    "description": "Handle out-of-order messages in an event consumer",
+    "body": "# Handle out-of-order messages in an event consumer\n\nDefine the ordering key and monotonic sequence within each stream. Store progress alongside the state mutation. Specify what happens when a gap, late record or duplicate appears. Limit buffering and surface stalled streams.\n\n## Verify\n\nPlay sequences 1,3,2,2,4 and restart after event 3. Compare final state with an ordered replay.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-file-atomicity",
+    "description": "Prevent partial writes when saving user files",
+    "body": "# Prevent partial writes when saving user files\n\nWrite a temporary file in the destination directory. Validate the complete output before replacement. Respect Windows sharing violations and preserve required metadata. Define a recovery policy for leftover temporary files.\n\n## Verify\n\nSimulate disk-full, locked destination and interruption before rename. Verify the previous valid version is still readable.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-flaky-tests",
+    "description": "Isolate a nondeterministic CI failure",
+    "body": "# Isolate a nondeterministic CI failure\n\nSave seed, process count, timezone and failing order. Compare isolated and shuffled execution. Replace sleeps with observable completion events. Isolate shared files, ports, clocks and fixtures.\n\n## Verify\n\nRepeat with the original seed and parallelism. Report the number of runs and any remaining failures without claiming proof from a single pass.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-incident-analysis",
+    "description": "Write an evidence-based incident review",
+    "body": "# Write an evidence-based incident review\n\nConstruct a timestamped timeline with source links. Separate trigger, underlying defect and contributing conditions. Quantify impact with a denominator. Mark uncertain claims and gaps explicitly.\n\n## Verify\n\nFor every prevention action specify an owner, a verification signal and the failure mode it addresses.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-latency-budget",
+    "description": "Diagnose long-tail request latency",
+    "body": "# Diagnose long-tail request latency\n\nRecord input size and concurrency. Break the path into queueing, network, CPU, disk and dependency spans. Compare a slow trace with a typical trace from the same workload. Optimize one measured bottleneck at a time.\n\n## Verify\n\nRepeat at identical concurrency. Report throughput, p50, p95 and p99 with sample counts, warmup and error rates.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-log-diagnostics",
+    "description": "Add useful diagnostics without recording private data",
+    "body": "# Add useful diagnostics without recording private data\n\nIdentify the operational question each event answers. Record a correlation ID, phase, timing and outcome. Allowlist safe fields. Do not log prompts, credentials, full file contents or query strings.\n\n## Verify\n\nRun successful and failing fixtures with synthetic secrets. Confirm logs allow reconstruction of the failure without exposing those values.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-memory-retention",
+    "description": "Distinguish a leak from expected cache growth",
+    "body": "# Distinguish a leak from expected cache growth\n\nCapture a baseline after warmup. Repeat a bounded operation, release its resources, then compare live object counts and retained sizes. Inspect ownership paths for objects that survive disposal. Separate reserved memory from live allocations.\n\n## Verify\n\nRepeat several cycles with cache capacity fixed and show whether the retained set plateaus.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-module-boundary",
+    "description": "Refactor a module while preserving behavior",
+    "body": "# Refactor a module while preserving behavior\n\nFind duplicated decisions in callers and identify the invariant they should not manage. Write characterization tests at the existing boundary. Move one decision behind a smaller interface, then migrate consumers incrementally.\n\n## Verify\n\nCheck old and new observables for identical input, including error behavior and resource ownership.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-regression-test",
+    "description": "Turn a reported bug into a stable regression test",
+    "body": "# Turn a reported bug into a stable regression test\n\nReduce the report to the shortest input that produces the wrong observable output. Preserve versions, locale and clock when they matter. Put the test at the lowest boundary that still reproduces the report. Verify the failure message identifies the defect.\n\n## Verify\n\nRun the failing test before changing production code. After the fix, run related tests and one case just outside the failing boundary.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-release-readiness",
+    "description": "Verify a Windows desktop release candidate",
+    "body": "# Verify a Windows desktop release candidate\n\nRecord the exact source revision, tool versions and package hash. Test installation as a standard user with no prior profile. Check Start menu, launch, version metadata, offline behavior, updates and data locations.\n\n## Verify\n\nUpgrade a disposable older install and remove it. Confirm user projects survive and shortcuts point to the actual executable.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-schema-migration",
+    "description": "Plan a backward-compatible database migration",
+    "body": "# Plan a backward-compatible database migration\n\nSeparate expanding the schema, changing writers, backfilling data and removing old fields. Estimate lock duration and use resumable batches. Keep old readers functional until the rollout is complete.\n\n## Verify\n\nTest on a disposable copy. Re-run interrupted batches, compare totals and null counts, then rehearse a rollback before removing fields.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-structured-concurrency",
+    "description": "Design cancellation and cleanup for parallel tasks",
+    "body": "# Design cancellation and cleanup for parallel tasks\n\nIdentify the parent scope of each worker. Pass one deadline through dependencies, cancel siblings on terminal failure and await cleanup before returning. Bound queue depth and make ownership of shared resources explicit.\n\n## Verify\n\nCancel before scheduling, during a blocked operation and immediately after completion. Assert no orphan task remains.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-time-zones",
+    "description": "Handle local times across daylight-saving transitions",
+    "body": "# Handle local times across daylight-saving transitions\n\nSeparate absolute instants from local schedules. Persist the zone identifier for recurring events. Define policies for nonexistent and repeated wall times. Convert at display boundaries and use a monotonic clock for durations.\n\n## Verify\n\nTest a spring gap, an autumn overlap, a non-hour offset and a machine whose local zone differs from the event zone.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-transaction-retry",
+    "description": "Handle retries in a transactional service",
+    "body": "# Handle retries in a transactional service\n\nIdentify the operation that must occur once. Put its idempotency key, result and state change in the same transaction. Defer external effects to an outbox when they cannot participate in that transaction.\n\n## Verify\n\nInject a timeout after commit but before acknowledgement. Replay the request concurrently and check for exactly one state transition.",
+    "group": "Software engineering"
+  }
+]

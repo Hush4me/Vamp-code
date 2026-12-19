@@ -218,6 +218,11 @@ function createSidecarEnv(): Record<string, string> {
     Object.entries(process.env).flatMap(([key, value]) => (value === undefined ? [] : [[key, String(value)]])),
   )
   delete env.DEBUG
+  if (app.isPackaged && !env.OPENCODE_CONFIG_CONTENT) {
+    env.OPENCODE_CONFIG_CONTENT = JSON.stringify({
+      skills: { paths: [join(process.resourcesPath, "vampcode-skills")] },
+    })
+  }
   if (process.platform === "linux") delete env.LD_PRELOAD
   return env
 }

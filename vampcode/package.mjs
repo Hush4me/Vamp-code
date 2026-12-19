@@ -1,5 +1,6 @@
 import { createPackageWithOptions, extractAll } from "@electron/asar"
 import { rcedit } from "rcedit"
+import { installCatalog } from "./catalog.mjs"
 import { cpSync, readFileSync, writeFileSync, mkdirSync, renameSync, rmSync } from "node:fs"
 import { join, resolve } from "node:path"
 
@@ -19,6 +20,7 @@ writeFileSync(join(src,"package.json"), JSON.stringify(pkg,null,2))
 for (const dir of ["renderer","preload"]) rmSync(join(src,"out",dir), {recursive:true})
 cpSync(resolve(root,"../packages/desktop/out"),join(src,"out"),{recursive:true})
 cpSync(resolve(root,"../LICENSE"),join(app,"LICENSE.OpenCode.txt"))
+installCatalog(join(app,"resources","vampcode-skills"))
 for (const ext of ["ico","png"]) {
   for (const dest of [src,app]) {
     mkdirSync(join(dest,"resources/icons"),{recursive:true})

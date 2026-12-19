@@ -1,3 +1,6 @@
+.vc-session > .nightfall { opacity:.42; z-index:-1; }
+.vc-session > .night-control { z-index:3; top:48px; bottom:auto; }
+.vc-session > .nightfall .blood-moon { top:19%; }
 .vamp-home .nightfall { opacity:.34; }
 .vamp-home .night-control { z-index:1; }
 .vamp-home .blood-moon { top:46%; }

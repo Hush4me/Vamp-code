@@ -6,17 +6,9 @@ Vampcode is an independent Windows x64 desktop fork of [OpenCode 1.19.6](https:/
 
 ## Install
 
-Download **Vampcode-Setup-1.0.0-x64.exe** from [Releases](https://github.com/Hush4me/Vamp-code/releases). This build is unsigned. Compare its SHA-256 with the published value before running it.
+Build the unsigned Windows installer using the instructions below. Close Vampcode before installing an update.
 
-```powershell
-Get-FileHash .\Vampcode-Setup-1.0.0-x64.exe
-```
-
-```text
-526ff1d9e521731bff35d8d54d3b83b9f20a4e6518d28def76325fcc81383b81
-```
-
-Setup installs for your Windows account and adds a Start menu shortcut. Open **Home** to choose a project. Use **Connect a provider** if your model requires a separate account or API key. Review changes and permission prompts before running commands in a project.
+On first launch, select **Enter Vampcode**. In a new session, open the model picker to choose a connected model and adjust effort if the model supports variants. Use **Skills** to search 868 bundled guides and insert one into your draft. Review it before sending.
 
 ## Appearance and storage
 
@@ -35,3 +27,4 @@ Use Windows x64, Git, Bun 1.5, Node.js 26 with npm, 7-Zip and NSIS 3.13. From th
 The build compiles the Electron main process, preload and renderer from this fork. It reuses the matching Electron runtime, native dependencies and server sidecar from the checksum-verified upstream Windows release. The script prints the temporary staging path and writes the installer at the repository root. Build outputs can differ from the release checksum.
 
 The original project is available under the [MIT license](LICENSE). See [upstream documentation](README.opencode.md) for the original toolchain. OpenCode provider names and some translated strings retain upstream branding.
+

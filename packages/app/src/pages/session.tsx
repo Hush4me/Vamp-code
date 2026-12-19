@@ -334,17 +334,20 @@ function SessionRouteFrame(props: ParentProps<{ padded?: boolean }>) {
   )
 }
 
+import { Nightfall } from "@opencode-ai/ui/logo"
 function SessionPanelFrame(props: ParentProps<{ newLayout: boolean; raised?: boolean }>) {
   return (
     <div
       classList={{
-        "flex-1 min-h-0 flex flex-col": true,
+        "flex-1 min-h-0 flex flex-col relative isolate": true,
+        "vc-session": !!props.raised,
         "bg-v2-background-bg-base": props.newLayout,
         "bg-background-stronger": !props.newLayout,
         "rounded-[10px] overflow-hidden": props.newLayout,
         "shadow-[var(--v2-elevation-raised)]": props.newLayout && props.raised,
       }}
     >
+      <Show when={props.raised}><Nightfall controls /></Show>
       {props.children}
     </div>
   )

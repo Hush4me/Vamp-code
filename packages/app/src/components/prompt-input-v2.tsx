@@ -1,14 +1,10 @@
 import { ImagePreview } from "@opencode-ai/ui/image-preview"
 import { useDialog } from "@opencode-ai/ui/context/dialog"
-import { ProviderIcon } from "@opencode-ai/ui/provider-icon"
-import { ButtonV2 } from "@opencode-ai/ui/v2/button-v2"
-import { Icon } from "@opencode-ai/ui/v2/icon"
-import { KeybindV2 } from "@opencode-ai/ui/v2/keybind-v2"
-import { TooltipV2 } from "@opencode-ai/ui/v2/tooltip-v2"
+import { For, createSignal } from "solid-js"
+import "./vamp-picker.css"
 import type { ReferenceInfo } from "@opencode-ai/sdk/v2/client"
 import { createEffect, createMemo, on, Show } from "solid-js"
-import { ModelSelectorPopoverV2 } from "@/components/dialog-select-model"
-import { DialogSelectModelUnpaidV2 } from "@/components/dialog-select-model-unpaid-v2"
+import { DialogConnectProvider } from "@/components/dialog-connect-provider"
 import type { PromptInputProps } from "@/components/prompt-input/contracts"
 import { normalizePromptHistoryEntry, promptLength, type PromptHistoryComment } from "@/components/prompt-input/history"
 import { createPersistedPromptInputHistory } from "@/components/prompt-input/history-store"
@@ -55,7 +51,7 @@ export function PromptInputV2Composer(props: PromptInputV2ComposerProps) {
         controller={props.controller}
         borderUnderlay={props.borderUnderlay}
         class={props.class}
-        variantControlVisible={!props.controller.model.loading}
+        variantControlVisible={false}
         attachKeybind={command.keybindParts("file.attach")}
         attachShortcut={command.keybind("file.attach")}
         modelControl={
@@ -69,7 +65,7 @@ export function PromptInputV2Composer(props: PromptInputV2ComposerProps) {
             modelName={props.controller.model.selection.current()?.name ?? language.t("dialog.model.select.title")}
             onClose={props.controller.restoreFocus}
             onUnpaidClick={() =>
-              dialog.show(() => <DialogSelectModelUnpaidV2 model={props.controller.model.selection} />)
+              dialog.show(() => <DialogConnectProvider />)
             }
           />
         }
@@ -479,75 +475,39 @@ function PromptInputV2ModelControl(props: {
   onClose: () => void
   onUnpaidClick: () => void
 }) {
-  const shouldAnimate = createMemo<boolean>((previous) => previous ?? props.loading)
-  const content = () => (
-    <>
-      <Show when={props.providerID}>
-        {(providerID) => (
-          <ProviderIcon
-            id={providerID()}
-            class="size-4 shrink-0 opacity-40 group-hover:opacity-100 transition-opacity duration-150"
-            style={{ "will-change": "opacity", transform: "translateZ(0)" }}
-          />
-        )}
+  let panel!: HTMLDialogElement
+  let filter!: HTMLInputElement
+  const [query, setQuery] = createSignal("")
+  const models = createMemo(() => props.model.list().filter(m =>
+    [m.name, m.provider.name, m.id].join(" ").toLowerCase().includes(query().toLowerCase().trim())))
+  const levels = () => ["default", ...props.model.variant.list().filter(v => v !== "default")]
+  const level = () => props.model.variant.current() ?? "default"
+  return <>
+    <button type="button" class="vc-choose" data-action="prompt-model" aria-label="Choose model and effort"
+      onClick={() => { panel.showModal(); filter.focus() }}>
+      {props.model.current()?.name ?? "Choose model"} {levels().length > 1 ? " · " + level() : ""} ▾
+    </button>
+    <dialog ref={panel} class="vc-picker" aria-label="Model and effort" onClose={props.onClose}>
+      <header><strong>Model and effort</strong><button type="button" onClick={() => panel.close()}>Done</button></header>
+      <input type="search" ref={filter} aria-label="Search models" placeholder="Search models and providers" onInput={e => setQuery(e.currentTarget.value)} />
+      <section>
+        <For each={models()} fallback={<p>{query() ? "No matching models." : props.loading ? "Loading models…" : "Connect a provider to choose a model."}</p>}>{m =>
+          <button type="button" aria-pressed={m.id === props.model.current()?.id && m.provider.id === props.model.current()?.provider.id}
+            onClick={() => props.model.set({ providerID: m.provider.id, modelID: m.id }, {recent:true})}>
+            {m.name}<small>{m.provider.name}</small>
+          </button>
+        }</For>
+      </section>
+      <Show when={levels().length > 1} fallback={<p>Effort is unavailable for this selection.</p>}>
+        <label>Reasoning effort · {level()}
+          <input aria-label="Reasoning effort" type="range" min="0" max={levels().length - 1}
+            value={Math.max(0,levels().indexOf(level()))} aria-valuetext={level()}
+            onInput={e => props.model.variant.set(e.currentTarget.valueAsNumber ? levels()[e.currentTarget.valueAsNumber] : undefined)} />
+        </label>
       </Show>
-      <span class="truncate leading-4">{props.modelName}</span>
-      <span class="-ml-0.5 -mr-1 flex shrink-0">
-        <Icon name="chevron-down" />
-      </span>
-    </>
-  )
-  return (
-    <Show when={!props.loading}>
-      <TooltipV2
-        placement="top"
-        gutter={4}
-        value={
-          <>
-            {props.title}
-            <KeybindV2 keys={props.keybind} variant="neutral" />
-          </>
-        }
-      >
-        <Show
-          when={props.paid}
-          fallback={
-            <ButtonV2
-              data-action="prompt-model"
-              data-control-type="dialog"
-              variant="ghost-muted"
-              size="normal"
-              class="min-w-0 max-w-[220px] justify-start ![font-weight:440] group"
-              classList={{ "animate-in fade-in": shouldAnimate() }}
-              style={{ height: "28px" }}
-              onClick={props.onUnpaidClick}
-            >
-              {content()}
-            </ButtonV2>
-          }
-        >
-          <ModelSelectorPopoverV2
-            model={props.model}
-            trigger={(triggerProps) => (
-              <ButtonV2
-                {...triggerProps}
-                variant="ghost-muted"
-                size="normal"
-                style={{ height: "28px" }}
-                class="min-w-0 max-w-[220px] justify-start ![font-weight:440] group"
-                classList={{ "animate-in fade-in": shouldAnimate() }}
-                data-action="prompt-model"
-                data-control-type="popover"
-              >
-                {content()}
-              </ButtonV2>
-            )}
-            onClose={props.onClose}
-          />
-        </Show>
-      </TooltipV2>
-    </Show>
-  )
+      <button type="button" onClick={() => { panel.close(); props.onUnpaidClick() }}>Connect provider</button>
+    </dialog>
+  </>
 }
 
 function openComment(
