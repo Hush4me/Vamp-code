@@ -1,6 +1,6 @@
 import { ImagePreview } from "@opencode-ai/ui/image-preview"
 import { useDialog } from "@opencode-ai/ui/context/dialog"
-import { For, createSignal } from "solid-js"
+import { For, createSignal, onCleanup } from "solid-js"
 import "./vamp-picker.css"
 import { active, toggle, workflow, readGuide, saveGuide } from "./prompt-input/vampcode-modes"
 import type { ReferenceInfo } from "@opencode-ai/sdk/v2/client"
@@ -505,21 +505,44 @@ function PromptInputV2ModelControl(props: {
       report("Imported "+source.name+". Review and save to apply.")
     } catch { report("Unable to read this file.") }
   }
+  let stopPositioning: (() => void) | undefined
+  onCleanup(() => stopPositioning?.())
+
   function openEffort(anchor: HTMLButtonElement) {
     if (effort.open) return effort.close()
-    const box = anchor.getBoundingClientRect()
-    options.open=false
+    stopPositioning?.()
+    options.open = false
     edit(readGuide(dir()))
     report("")
-    effort.style.maxHeight=""
     effort.showModal()
-    const w = effort.offsetWidth
-    const left = Math.max(8, Math.min(innerWidth-w-8, box.left+box.width/2-w/2))
-    const above = box.top >= effort.offsetHeight+12 || box.top > innerHeight-box.bottom
-    effort.style.left = left+"px"
-    effort.style.maxHeight = Math.max(120,(above ? box.top : innerHeight-box.bottom)-20)+"px"
-    effort.style.top = (above ? box.top-effort.offsetHeight-9 : box.bottom+9)+"px"
-    effort.style.transformOrigin = (box.left+box.width/2-left)+"px "+(above?"100%":"0%")
+    effort.scrollTop = 0
+
+    const position = () => {
+      if (!effort.open) return
+      const box = anchor.getBoundingClientRect()
+      const center = box.left + box.width / 2
+      const height = effort.offsetHeight
+      const width = effort.offsetWidth
+      const above = box.top >= height + 17 || box.top > innerHeight - box.bottom
+      const left = Math.max(8, Math.min(innerWidth - width - 8, center - width / 2))
+      const preferred = above ? box.top - height - 9 : box.bottom + 9
+      const top = Math.max(8, Math.min(innerHeight - height - 8, preferred))
+      effort.style.left = left + "px"
+      effort.style.top = top + "px"
+      effort.style.transformOrigin = (center - left) + "px " + (above ? "100%" : "0%")
+    }
+    const observer = new ResizeObserver(position)
+    observer.observe(anchor)
+    observer.observe(effort)
+    window.addEventListener("resize", position)
+    const stop = () => {
+      observer.disconnect()
+      window.removeEventListener("resize", position)
+      effort.removeEventListener("close", stop)
+    }
+    stopPositioning = stop
+    effort.addEventListener("close", stop)
+    position()
     if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
       effort.animate([
         {opacity:0,transform:"scale(.24,.08)"},
@@ -583,7 +606,7 @@ function PromptInputV2ModelControl(props: {
             <button type="button" title="Ask the model to retry and verify within this turn" aria-pressed={active(dir(),"persistent")} onClick={()=>toggle(dir(),"persistent")}>Persistent</button>
             <button type="button" aria-pressed={active(dir(),"auto")} onClick={()=>toggle(dir(),"auto")}>Auto</button>
           </div>
-          <details ref={options} onToggle={()=>{if(options.open) effort.scrollTop=options.offsetTop}}>
+          <details ref={options} onToggle={() => { if (options.open) effort.scrollTop = options.offsetTop - 48 }}>
             <summary>Auto · Customize AGENTS.md</summary>
             <p>Auto adds these instructions to the first message in each new chat. Leave secrets out.</p>
             <input ref={file} type="file" hidden accept=".md,.markdown,.txt" onChange={importGuide}/>

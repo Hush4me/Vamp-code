@@ -32,10 +32,10 @@
 @media(prefers-reduced-motion:no-preference){.vc-picker[open]{animation:rise-in .22s ease-out}}
 .vc-level {display:inline-flex;align-items:center;gap:7px;cursor:pointer;padding:6px 10px;color:var(--text-base);text-transform:capitalize}
 .vc-level:hover {color:#ff526b}
-.vc-orbit {position:fixed;inset:auto;margin:0;width:min(324px,94vw);max-height:92vh;overflow:auto;border:1px solid #713143;border-radius:14px;background:#140d14;color:#fff4f6;box-shadow:0 12px 36px #0009;font:13px/1.4 "Segoe UI",sans-serif;scrollbar-width:thin}
+.vc-orbit {position:fixed;inset:auto;margin:0;box-sizing:border-box;width:min(324px,100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain;scroll-padding-top:48px;border:1px solid #713143;border-radius:14px;background:#140d14;color:#fff4f6;box-shadow:0 12px 36px #0009;font:13px/1.4 "Segoe UI",sans-serif;scrollbar-width:thin}
 .vc-orbit::backdrop {background:transparent}
 .vc-orbit header,.vc-orbit nav {display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap}
-.vc-orbit header {padding:8px 13px;font-weight:600}
+.vc-orbit header {position:sticky;top:0;z-index:2;background:#140d14;padding:8px 13px;font-weight:600}
 .vc-orbit button {cursor:pointer;padding:5px 7px;text-transform:capitalize;color:#e6d3db;border-radius:6px}
 .vc-orbit button[aria-pressed=true],.vc-orbit header button {background:#a60e30;color:white}
 .vc-orbit button:hover {background:#681e36;color:white}
