@@ -263,7 +263,7 @@ function pulseToastV2(toastId: number) {
   if (typeof document === "undefined" || typeof requestAnimationFrame === "undefined") return
   requestAnimationFrame(() => {
     const element = document.querySelector<HTMLElement>(`[data-testid="toast-v2-${toastId}"]`)
-    if (!element || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (!element) return
     element.animate([{ scale: 1 }, { scale: 1.025 }, { scale: 1 }], { duration: 160, easing: "ease-out" })
   })
 }

@@ -2,7 +2,6 @@ const arrival = document.getElementById("arrival")!
 const mark = arrival.querySelector("svg")!
 const enter = arrival.querySelector("button")!
 const root = document.getElementById("root")!
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
 root.inert = true
 const start = performance.now()
 function finish() {
@@ -14,7 +13,6 @@ function land() {
     .find(node => node.getBoundingClientRect().width > 0)
   if (!target && !root.querySelector('[role="alert"]') && performance.now()-start < 8000) return
   clearInterval(timer)
-  if (reduced) return finish()
   const dest = target?.getBoundingClientRect()
   const source = mark.querySelector("path")!.getBoundingClientRect()
   const scale = dest ? dest.width/source.width : .06
@@ -48,5 +46,5 @@ const timer = setInterval(() => {
     enter.onclick=()=>location.reload()
   }
   if (!root.querySelector("button,[contenteditable=true],[role=alert]")) return
-  if (reduced || elapsed>1450) land()
+  if (elapsed>1450) land()
 },65)

@@ -7,6 +7,7 @@ const run = () => Function(src)()
 beforeEach(() => {
   document.head.innerHTML = ""
   document.documentElement.removeAttribute("data-theme")
+  document.documentElement.removeAttribute("data-vc-atmosphere")
   document.documentElement.removeAttribute("data-color-scheme")
   localStorage.clear()
   Object.defineProperty(window, "matchMedia", {
@@ -32,6 +33,19 @@ describe("theme preload", () => {
     expect(localStorage.getItem("opencode-theme-css-light")).toBeNull()
     expect(localStorage.getItem("opencode-theme-css-dark")).toBeNull()
     expect(document.getElementById("oc-theme-preload")).toBeNull()
+  })
+
+  test("retains every added theme and its atmosphere before the renderer mounts", async () => {
+    const registry = await Bun.file(new URL("../../ui/src/theme/vampcode-scenes.ts", import.meta.url)).text()
+    const ids = [...registry.matchAll(/id: "(vampcode-[^"]+)"/g)].map((match) => match[1]!)
+    expect(ids).toHaveLength(5)
+    for (const id of ids) {
+      localStorage.setItem("opencode-theme-id", id)
+      run()
+      expect(localStorage.getItem("opencode-theme-id")).toBe(id)
+      expect(document.documentElement.dataset.theme).toBe(id)
+      expect(document.documentElement.hasAttribute("data-vc-atmosphere")).toBe(true)
+    }
   })
 
   test("keeps cached css for non-default themes", () => {

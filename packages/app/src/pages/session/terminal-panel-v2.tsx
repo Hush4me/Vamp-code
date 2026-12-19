@@ -178,7 +178,7 @@ export function TerminalPanelV2(props: { stacked?: boolean } = {}) {
         "min-w-0 h-full flex-1": isDesktop() && opened() && !stacked(),
         "w-0 h-full pointer-events-none": isDesktop() && !opened(),
         "rounded-[10px] shadow-[var(--v2-elevation-raised)]": isDesktop() && newLayout(),
-        "transition-[height] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[height] motion-reduce:transition-none":
+        "transition-[height] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[height]":
           !isDesktop() && !size.active(),
       }}
       style={{ height: panelHeight() }}

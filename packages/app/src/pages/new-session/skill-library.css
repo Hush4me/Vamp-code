@@ -64,6 +64,4 @@
 .vc-library footer { text-align:right; }
 .vc-library button:hover,.vc-skills:hover { text-decoration:underline; }
 .vc-library :focus-visible,.vc-skills:focus-visible { outline:2px solid var(--border-focus); outline-offset:-2px; }
-@media (prefers-reduced-motion:no-preference) {
-  .vc-library[open] { animation:rise-in .18s ease-out; }
-}
+.vc-library[open] { animation:rise-in .18s ease-out; }

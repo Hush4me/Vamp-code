@@ -189,6 +189,10 @@
   }
 }
 
+[data-component="select-content"][data-fit-viewport] [data-slot="select-select-content-list"] {
+  max-height: min(12rem, max(0px, calc(var(--kb-popper-content-available-height, 12rem) - 8px)));
+}
+
 @keyframes select-open {
   from {
     opacity: 0;

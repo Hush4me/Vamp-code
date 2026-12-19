@@ -4,7 +4,11 @@ import { promptLength } from "@/components/prompt-input/history"
 import "./skill-library.css"
 
 type Guide = { name: string; description: string; body: string; group: string }
-const chunks = import.meta.glob<Guide[]>("../../../../../vampcode/catalog/*.json", { import: "default" })
+const chunks = import.meta.glob<Guide[]>([
+  "../../../../../vampcode/safe-skills/guides.json",
+  "../../../../../vampcode/catalog/*.json",
+  "../../../../../vampcode/clippy.json",
+], { import: "default" })
 let loaded: Guide[] | undefined
 
 export function SkillLibrary(props: { focus: () => void }) {
@@ -18,7 +22,7 @@ export function SkillLibrary(props: { focus: () => void }) {
   const [error, setError] = createSignal(false)
   const groups = createMemo(() => [...new Set(items().map(item => item.group))].sort())
   const results = createMemo(() => {
-    const terms = query().toLowerCase().trim().split(/\s+/)
+    const terms = query().toLowerCase().replaceAll("_","-").trim().split(/\s+/)
     return items().filter(item => {
       if (group() && group() !== item.group) return false
       const text = [item.name, item.description, item.group].join(" ").toLowerCase()
@@ -31,7 +35,8 @@ export function SkillLibrary(props: { focus: () => void }) {
     search.focus()
     setError(false)
     try {
-      loaded ??= (await Promise.all(Object.values(chunks).map(load => load()))).flat()
+      const ordered = Object.keys(chunks).sort((a,b) => Number(b.includes("safe-skills")) - Number(a.includes("safe-skills")))
+      loaded ??= (await Promise.all(ordered.map(key => chunks[key]!()))).flat()
       if (!loaded.length) throw Error("Missing library")
       setItems(loaded)
     } catch {

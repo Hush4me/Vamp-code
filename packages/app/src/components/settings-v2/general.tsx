@@ -1,4 +1,4 @@
-import { Component, Show, createMemo, createResource } from "solid-js"
+import { Component, Show, createMemo, createResource, createSignal, onMount } from "solid-js"
 import { createMediaQuery } from "@solid-primitives/media"
 import { ButtonV2 } from "@opencode-ai/ui/v2/button-v2"
 import { SelectV2 } from "@opencode-ai/ui/v2/select-v2"
@@ -121,8 +121,11 @@ const ShellSetting: Component<{ controller: ShellSettingsController }> = (props)
 
 const AppearanceSection: Component<{ controller: AppearanceSettingsController }> = (props) => {
   const language = useLanguage()
+  let appearance!: HTMLDivElement
+  const [themeMenuMount, setThemeMenuMount] = createSignal<HTMLElement>()
+  onMount(() => setThemeMenuMount(appearance.closest<HTMLElement>('[role="dialog"]') ?? undefined))
   return (
-    <div class="settings-v2-section">
+    <div class="settings-v2-section" ref={appearance}>
       <h3 class="settings-v2-section-title">{language.t("settings.general.section.appearance")}</h3>
       <SettingsListV2>
         <SettingsRowV2
@@ -159,6 +162,9 @@ const AppearanceSection: Component<{ controller: AppearanceSettingsController }>
           <SelectV2
             appearance="inline"
             data-action="settings-theme"
+            triggerLabel={language.t("settings.general.row.theme.title")}
+            portalMount={themeMenuMount()}
+            fitViewport
             options={props.controller.theme.options()}
             current={props.controller.theme.current()}
             placement="bottom-end"

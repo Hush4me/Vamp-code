@@ -2,7 +2,15 @@
   var key = "opencode-theme-id"
   var themeId = localStorage.getItem(key) || "vampcode"
 
-  if (!["vampcode", "vampcode-aurora", "vampcode-eclipse", "vampcode-rain"].includes(themeId)) {
+  var classicIds = ["vampcode", "vampcode-aurora", "vampcode-eclipse", "vampcode-rain"]
+  var animatedIds = [
+    "vampcode-vesper",
+    "vampcode-razor-silk",
+    "vampcode-molten-edge",
+    "vampcode-obsidian",
+    "vampcode-afterimage",
+  ]
+  if (!classicIds.includes(themeId) && !animatedIds.includes(themeId)) {
     themeId = "vampcode"
     localStorage.setItem(key, themeId)
     localStorage.removeItem("opencode-theme-css-light")
@@ -14,6 +22,7 @@
   var mode = isDark ? "dark" : "light"
 
   document.documentElement.dataset.theme = themeId
+  document.documentElement.toggleAttribute("data-vc-atmosphere", animatedIds.includes(themeId))
   document.documentElement.dataset.colorScheme = mode
   document.documentElement.style.backgroundColor = isDark ? "#080808" : "#fafafa"
 

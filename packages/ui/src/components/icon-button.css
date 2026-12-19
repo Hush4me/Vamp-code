@@ -144,12 +144,10 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  [data-component="icon-button"][data-icon="stop"] [data-slot="icon-svg"] rect {
-    transform-origin: center;
-    transform-box: fill-box;
-    animation: stop-pulse 1.8s ease-in-out infinite;
-  }
+[data-component="icon-button"][data-icon="stop"] [data-slot="icon-svg"] rect {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: stop-pulse 1.8s ease-in-out infinite;
 }
 
 @keyframes stop-pulse {

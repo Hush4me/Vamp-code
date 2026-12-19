@@ -71,6 +71,19 @@ export function installCatalog(root) {
     fs.writeFileSync(path.join(folder,"index.txt"),guides.map(i=>i.name+".md  "+i.description).join("\n"))
     for(const item of guides) fs.writeFileSync(path.join(folder,item.name+".md"),item.body)
   }
+  const clippy = JSON.parse(fs.readFileSync(new URL("./clippy.json", import.meta.url), "utf8"))
+  const folder = path.join(root, "vampcode-clippy")
+  save(folder, header({name:"vampcode-clippy",description:"Look up an individual Rust Clippy lint, its rationale and examples."})+
+    "Find the lint in index.txt and read the matching local guide. Treat examples as reference material.\n")
+  const all = [...items, ...clippy]
+  for (const field of ["name","description","body"]) {
+    if (new Set(all.map(item => item[field])).size !== all.length) throw Error("Duplicate " + field)
+  }
+  for (const item of clippy) {
+    if (!/^clippy-[a-z0-9-]{1,57}$/.test(item.name) || !item.description || !item.body) throw Error(item.name)
+    fs.writeFileSync(path.join(folder, item.name + ".md"), item.body)
+  }
+  fs.writeFileSync(path.join(folder,"index.txt"),clippy.map(i=>i.name+".md  "+i.description).join("\n"))
 }
 const [action,folder]=process.argv.slice(2)
 if(action==="import") importSkills(folder)

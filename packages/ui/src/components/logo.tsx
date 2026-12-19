@@ -1,4 +1,6 @@
 import { For, onMount, onCleanup, type ComponentProps } from "solid-js"
+import { animatedScene } from "../theme/vampcode-scenes"
+import { nightfallBitmap, paintNightfallScene } from "./nightfall-scenes"
 
 const fang = "M12 22L49 32L64 74L79 32L116 22L94 82L94 53L64 111L34 53L34 82Z"
 
@@ -24,30 +26,77 @@ export function Nightfall() {
   onMount(() => {
     const ctx = sky.getContext("2d")
     if (!ctx) return
-    const motion = matchMedia("(prefers-reduced-motion: reduce)")
     let frame = 0
     let previous = 0
     let elapsed = 0
     let w = 0
     let h = 0
+    let intersecting = false
+    const visible = () => intersecting && !document.hidden && !!w && !!h
     const draw = (now: number) => {
-      if (document.hidden || !w || !h) {
+      if (!visible()) {
         frame = 0
         return
       }
       frame = requestAnimationFrame(draw)
-      if (previous && now - previous < (motion.matches ? 65 : 30)) return
-      elapsed += previous ? Math.min(now - previous, 100) / (motion.matches ? 4000 : 1000) : 0
+      elapsed += previous ? Math.max(0, Math.min(now - previous, 50)) / 1000 : 0
       previous = now
+      ctx.globalAlpha = 1
       ctx.clearRect(0,0,w,h)
       const theme = document.documentElement.dataset.theme
-      if (theme === "vampcode-rain") {
+      const scene = animatedScene(theme)
+      if (scene) {
+        paintNightfallScene(ctx, scene, w, h, elapsed)
+        return
+      }
+      const rain = theme === "vampcode-rain"
+      const polar = theme === "vampcode-aurora"
+      const eclipse = theme === "vampcode-eclipse"
+      const pigment = rain ? "#8bd3ff" : polar ? "#65ffcf" : eclipse ? "#d1a1ff" : "#ff4365"
+      const softEdge = (x: number) => .25 + .75 * Math.min(1, Math.abs(x / w - .5) * 2.7) ** 2
+      ctx.save()
+      ctx.strokeStyle = pigment
+      if (rain) {
+        for (let i=0; i<28; i++) {
+          const age = (elapsed*.56+i*.618)%1
+          const x = w*((i*.75488)%1)
+          ctx.globalAlpha = .42*softEdge(x)*Math.sin(Math.PI*age)*(1-age)
+          ctx.beginPath()
+          ctx.ellipse(x,h*(.78+.22*((i*.37)%1)),1+age*46,1+age*7,0,0,2*Math.PI)
+          ctx.stroke()
+        }
+      } else if (eclipse) {
+        ctx.translate(w*.79,h*.26)
+        ctx.rotate(-.37)
+        for(let i=0;i<6;i++){
+          const r = Math.min(w,h)*(.16+.009*i)
+          ctx.globalAlpha=.24+.12*Math.sin(elapsed+i)
+          ctx.beginPath()
+          const a=elapsed*(.13+i*.024)+i
+          ctx.ellipse(0,0,r*1.6,r*.35,0,a,a+4.7)
+          ctx.stroke()
+        }
+      } else {
+        const count=polar?44:18
+        for(let i=0;i<count;i++){
+          const phase=elapsed*.35+i*.035
+          const offset=h*i/count*.18
+          ctx.lineWidth=polar?3:1
+          ctx.globalAlpha=(polar?.085:.13)*Math.sin(Math.PI*i/count)
+          ctx.beginPath()
+          ctx.moveTo(0,h*.12+offset)
+          ctx.bezierCurveTo(w*.37,h*(.6+.25*Math.sin(phase)),w*.54,h*(-.32+.19*Math.cos(phase)),w,h*.17+offset)
+          ctx.stroke()
+        }
+      }
+      ctx.restore()
+      if (rain) {
         ctx.strokeStyle = "#a6e2ff"
         for (let i = 0; i < 230; i++) {
           const t = (elapsed * (0.54 + i % 5 * 0.12) + i * 0.617) % 1
           const x = ((i * 0.75488 + 1 - t * 0.1) % 1) * w
           const y = t * (h + 36) - 18
-          ctx.globalAlpha = (0.09 + i % 6 * 0.038) * (Math.abs(x/w - 0.5) < 0.25 ? 0.34 : 1)
+          ctx.globalAlpha = (0.09 + i % 6 * 0.038) * softEdge(x)
           ctx.beginPath()
           ctx.moveTo(x, y)
           ctx.lineTo(x - 2, y + 9 + i % 14)
@@ -60,14 +109,14 @@ export function Nightfall() {
         ctx.fillStyle = snow ? "#dbfff4" : "#f3ddff"
         for (let i = 0; i < 145; i++) {
           const t = (elapsed * (0.034 + i % 7 * 0.009) + i * 0.61803) % 1
-          const x = w * ((i * 0.38197) % 1) + 30 * Math.sin(t * 7 + i)
+          const x = w * ((i * 0.38197) % 1) + 30 * Math.sin(t * 2 * Math.PI + i)
           const y = snow ? h * t : h * (0.46 + 0.39 * Math.sin(i * 19 + elapsed * 0.12))
-          ctx.globalAlpha = (0.52 + 0.35 * Math.cos(elapsed * 2 + i)) * (Math.abs(x/w - 0.5) < 0.26 ? 0.32 : 1)
+          ctx.globalAlpha = (0.52 + 0.35 * Math.cos(elapsed * 2 + i)) * softEdge(x)
           ctx.beginPath()
           ctx.arc(x, y, 0.65 + (i % 5) * 0.38, 0, Math.PI * 2)
           ctx.fill()
         }
-        if (!snow && !motion.matches) {
+        if (!snow) {
           const t = (elapsed % 3.6) / 1.6
           if (t < 1) {
             const x = w * (0.92 - 0.35 * t - (Math.floor(elapsed / 3.6) % 3) * 0.25)
@@ -90,13 +139,12 @@ export function Nightfall() {
         const x = (w*((i*.38197)%1)+t*134+22*Math.sin(t*8+i))%(w+30)
         const y = h*(1-t)
         const alpha = Math.sin(t*Math.PI)*(.52+.32*Math.sin(i+elapsed*3))
-        ctx.globalAlpha = alpha * (Math.abs(x/w-.5)<.27 ? .28 : 1)
+        ctx.globalAlpha = alpha * softEdge(x)
         ctx.fillStyle = i%4 ? "#ff3456" : "#ffb18a"
         ctx.beginPath()
         ctx.ellipse(x,y,1+i%3*.4,2+i%5,-2.73,0,Math.PI*2)
         ctx.fill()
       }
-      if (motion.matches) return
       for(let i=0;i<9;i++){
         const t=(elapsed*.093+i*.113)%1
         const x=w*(1.08-t*1.16)
@@ -121,32 +169,39 @@ export function Nightfall() {
         ctx.restore()
       }
     }
-    // Stop scheduling frames while the session is hidden or has no layout.
-    const size = new ResizeObserver(() => {
-      w = sky.clientWidth
-      h = sky.clientHeight
-      if (!w || !h || document.hidden) {
-        cancelAnimationFrame(frame)
-        frame = 0
-        previous = 0
-        return
-      }
-      if (sky.width !== w) sky.width = w
-      if (sky.height !== h) sky.height = h
-      if (!frame) frame = requestAnimationFrame(draw)
-    })
     const refresh = () => {
       cancelAnimationFrame(frame)
       previous = 0
       frame = 0
-      if (w && h && !document.hidden) frame = requestAnimationFrame(draw)
+      if (visible()) frame = requestAnimationFrame(draw)
     }
-    motion.addEventListener("change", refresh)
+    const size = new ResizeObserver(() => {
+      w = sky.clientWidth
+      h = sky.clientHeight
+      if (w && h) {
+        const bitmap = nightfallBitmap(w, h)
+        if (sky.width !== bitmap.width) sky.width = bitmap.width
+        if (sky.height !== bitmap.height) sky.height = bitmap.height
+        ctx.setTransform(bitmap.width / w, 0, 0, bitmap.height / h, 0, 0)
+        if (visible()) {
+          cancelAnimationFrame(frame)
+          previous = 0
+          draw(performance.now())
+          return
+        }
+      }
+      refresh()
+    })
+    const intersection = new IntersectionObserver(([entry]) => {
+      intersecting = entry?.isIntersecting ?? false
+      refresh()
+    })
     window.addEventListener("pageshow", refresh)
     document.addEventListener("visibilitychange", refresh)
     size.observe(sky)
+    intersection.observe(sky)
     onCleanup(() => {
-      motion.removeEventListener("change", refresh)
+      intersection.disconnect()
       window.removeEventListener("pageshow", refresh)
       document.removeEventListener("visibilitychange", refresh)
       size.disconnect()

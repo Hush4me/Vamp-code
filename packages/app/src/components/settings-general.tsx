@@ -1,4 +1,4 @@
-import { Component, Show, createMemo, createResource, onMount, type JSX } from "solid-js"
+import { Component, Show, createMemo, createResource, createSignal, onMount, type JSX } from "solid-js"
 import { Button } from "@opencode-ai/ui/button"
 import { Icon } from "@opencode-ai/ui/icon"
 import { Select } from "@opencode-ai/ui/select"
@@ -122,6 +122,9 @@ export const SettingsGeneral: Component = () => {
   const desktop = createMemo(() => platform.platform === "desktop")
 
   const themeOptions = createMemo<ThemeOption[]>(() => theme.ids().map((id) => ({ id, name: theme.name(id) })))
+  let settingsRoot!: HTMLDivElement
+  const [themeMenuMount, setThemeMenuMount] = createSignal<HTMLElement>()
+  onMount(() => setThemeMenuMount(settingsRoot.closest<HTMLElement>('[role="dialog"]') ?? undefined))
 
   const serverSync = useServerSync()
   const serverSdk = useServerSDK()
@@ -488,6 +491,9 @@ export const SettingsGeneral: Component = () => {
         >
           <Select
             data-action="settings-theme"
+            triggerProps={{ "aria-label": language.t("settings.general.row.theme.title") }}
+            portalMount={themeMenuMount()}
+            fitViewport
             options={themeOptions()}
             current={themeOptions().find((o) => o.id === theme.themeId())}
             value={(o) => o.id}
@@ -740,7 +746,7 @@ export const SettingsGeneral: Component = () => {
   )
 
   return (
-    <div class="flex flex-col h-full overflow-y-auto no-scrollbar px-4 pb-10 sm:px-10 sm:pb-10">
+    <div ref={settingsRoot} class="flex flex-col h-full overflow-y-auto no-scrollbar px-4 pb-10 sm:px-10 sm:pb-10">
       <div class="sticky top-0 z-10 bg-[linear-gradient(to_bottom,var(--surface-stronger-non-alpha)_calc(100%_-_24px),transparent)]">
         <div class="flex flex-col gap-1 pt-6 pb-8">
           <h2 class="text-16-medium text-text-strong">{language.t("settings.tab.general")}</h2>

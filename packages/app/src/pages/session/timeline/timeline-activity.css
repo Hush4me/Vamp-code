@@ -184,23 +184,21 @@
   margin-block-start: 0.1rem;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .vamp-thinking-chevron {
-    transition: transform 140ms ease-out;
-  }
+.vamp-thinking-chevron {
+  transition: transform 140ms ease-out;
+}
 
-  .vamp-thinking-tree[data-state="running"] .vamp-reply-sigil::after {
-    animation: vamp-reply-eclipse 1.4s ease-in-out infinite;
-  }
+.vamp-thinking-tree[data-state="running"] .vamp-reply-sigil::after {
+  animation: vamp-reply-eclipse 1.4s ease-in-out infinite;
+}
 
-  .vamp-thinking-branches,
-  .vamp-thinking-node-new > .vamp-thinking-bubble {
-    animation: vamp-thinking-branch-in 150ms ease-out both;
-  }
+.vamp-thinking-branches,
+.vamp-thinking-node-new > .vamp-thinking-bubble {
+  animation: vamp-thinking-branch-in 150ms ease-out both;
+}
 
-  .vamp-reply-text {
-    animation: vamp-reply-arrive 180ms ease-out both;
-  }
+.vamp-reply-text {
+  animation: vamp-reply-arrive 180ms ease-out both;
 }
 
 @keyframes vamp-thinking-branch-in {

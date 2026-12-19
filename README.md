@@ -1,91 +1,93 @@
-<p align="center">
-  <img src="vampcode/showcase/nocturne.svg" width="100%" alt="Vampcode · Nocturne R6" />
-</p>
+<h1 align="center">Vampcode · Nocturne R10</h1>
 
-<p align="center"><strong>A Windows coding workspace built on OpenCode.</strong><br/>
-Pick a model, set its reasoning effort, and bring your own project instructions into chat.</p>
+<p align="center">A Windows coding workspace built on OpenCode. Choose a model, tune its reasoning effort and bring your project instructions into chat.</p>
 
-<p align="center">
-  <a href="https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r6/Vampcode-Nocturne-2.6.4-Preview-r6-x64.exe"><strong>Download R6 for Windows x64</strong></a> &nbsp; · &nbsp;
-  <a href="https://github.com/Hush4me/Vamp-code/releases/tag/nocturne-r6">Release notes</a> &nbsp; · &nbsp;
-  <a href="#build-from-source">Build from source</a> &nbsp; · &nbsp;
-  <a href="https://github.com/Hush4me/Vamp-code/issues">Report a bug</a>
-</p>
+<p align="center"><a href="https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r10/Vampcode-Nocturne-R10-Grunge-x64.exe"><strong>Download R10 for Windows x64</strong></a> · <a href="https://github.com/Hush4me/Vamp-code/releases/tag/nocturne-r10">Release notes</a> · <a href="#skills">Skills</a> · <a href="#build-from-source">Build</a></p>
 
-## Four scenes after dark
+## Nine animated themes
 
-Choose a theme in **Settings → General → Appearance**. The scene continues behind active chats, all the way down to the typing box. Windows reduced motion slows the background and skips the opening flight.
+Choose a theme in Settings. The original four scenes use moonlight, weather and silhouettes. Five abstract scenes use the cuts in Vampcode’s V to frame the composer. These loops show the scratch-free R10.1 development build with a local test model. R10 includes a distressed overlay.
 
-| Blood Moon | Polar Veil |
-| :--- | :--- |
-| ![Crimson moon, bats and rising embers](vampcode/showcase/blood-moon.png) | ![Snow falling beneath a green aurora](vampcode/showcase/polar-veil.png) |
-| **Violet Eclipse** | **Midnight Rain** |
-| ![Violet corona and shooting stars](vampcode/showcase/violet-eclipse.png) | ![Rain and clouds over a blue valley](vampcode/showcase/midnight-rain.png) |
+<table>
+<tr>
+<td align="center" width="33%"><img src="vampcode/showcase/vampcode.gif" alt="Blood Moon animated background" width="100%"><br><strong>Blood Moon</strong></td>
+<td align="center" width="33%"><img src="vampcode/showcase/vampcode-aurora.gif" alt="Polar Veil animated background" width="100%"><br><strong>Polar Veil</strong></td>
+<td align="center" width="33%"><img src="vampcode/showcase/vampcode-eclipse.gif" alt="Violet Eclipse animated background" width="100%"><br><strong>Violet Eclipse</strong></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="vampcode/showcase/vampcode-rain.gif" alt="Midnight Rain animated background" width="100%"><br><strong>Midnight Rain</strong></td>
+<td align="center" width="33%"><img src="vampcode/showcase/vampcode-vesper.gif" alt="Vesper animated background" width="100%"><br><strong>Vesper</strong></td>
+<td align="center" width="33%"><img src="vampcode/showcase/vampcode-razor-silk.gif" alt="Razor Silk animated background" width="100%"><br><strong>Razor Silk</strong></td>
+</tr>
+<tr>
+<td align="center" width="33%"><img src="vampcode/showcase/vampcode-molten-edge.gif" alt="Molten Edge animated background" width="100%"><br><strong>Molten Edge</strong></td>
+<td align="center" width="33%"><img src="vampcode/showcase/vampcode-obsidian.gif" alt="Obsidian animated background" width="100%"><br><strong>Obsidian</strong></td>
+<td align="center" width="33%"><img src="vampcode/showcase/vampcode-afterimage.gif" alt="Afterimage animated background" width="100%"><br><strong>Afterimage</strong></td>
+</tr>
+</table>
 
-## Your first session
+## Working in Vampcode
 
-1. Close any running Vampcode Preview window and run the [unsigned Windows installer](https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r6/Vampcode-Nocturne-2.6.4-Preview-r6-x64.exe). R6 bundles the OpenCode **2.6.4** engine. Windows may still display **1.3.0** in Installed Apps.
-2. Open a project folder and select a model from a connected provider. The control beside the model shows its available reasoning levels. **Fixed** means the model exposes no adjustable effort.
-3. Select **Skills** to find a guide, insert it into your draft, and review what will be sent. Try asking the model to trace a failing test before editing its code.
+1. Open a project and start a session. The animated V settles above the composer.
+2. Connect a provider and pick a model. Open the effort dial beside the prompt to choose a reasoning level supported by that model. Provider limits and billing still apply.
+3. Open **Auto** to edit your project’s AGENTS.md instructions. Save them and enable Auto to include them on the first turn of a new session. Keep credentials out of this text.
+4. Enable **Persistent** to ask the model to keep working until it verifies the result or finds a blocker. Tool permissions still apply.
+5. Use the file tree, session history, terminal and change review to inspect work as it happens.
 
-When you reopen Vampcode after working in a chat, the logo settles above a fresh composer. Your previous conversation stays in its tab. If you left a draft open, Vampcode restores it in place.
+## Skills
 
-<details>
-<summary><strong>Verify the R6 installer in PowerShell</strong></summary>
+Open **Skills**, search by task or filter by category, then select **Add to prompt**. You can edit the inserted text before sending it. These are offline instructions. Tools such as Graphify and Z-Word require separate installations.
 
-Run this command from the download folder and compare the result with the SHA-256 below.
+| R10 guide | When to use it |
+| --- | --- |
+| Karpathy Guidelines | Scope a change, check assumptions and agree on a test. |
+| Caveman | Keep replies short while preserving exact values and warnings. |
+| Graphify | Navigate an existing local code graph or fall back to source search. |
+| Reverse Engineer Anything | Compare behavior across authorized local builds. |
+| Crackme | Study control flow in an educational exercise. |
+| Z-Word | Compare a local decompiler listing with the original binary. |
+
+### R10.1 development library
+
+The expanded picker contains **1,705 guides** including the six above. Related references are grouped for the engine so it can load one guide at a time.
+
+| Collection | Guides |
+| --- | ---: |
+| Windows APIs | 207 |
+| Kernel drivers | 167 |
+| Python | 160 |
+| Rust | 130 |
+| JavaScript | 90 |
+| TypeScript | 80 |
+| Software engineering | 20 |
+| Binary analysis | 14 |
+| [Rust Clippy](https://clippy.rust-lang.org/stable/index.html) lint references | 831 |
+
+See [source notices](vampcode/notices) and [guide attribution](vampcode/safe-skills/ATTRIBUTION.txt). The Clippy references include examples, rationale and a command to check the relevant lint.
+
+## Install and update
+
+Close Vampcode Safe Skills Preview and run the unsigned Windows x64 installer. The preview has its own installation directory. Verify the R10 download with PowerShell.
 
 ```powershell
-Get-FileHash .\Vampcode-Nocturne-2.6.4-Preview-r6-x64.exe -Algorithm SHA256
+Get-FileHash .\Vampcode-Nocturne-R10-Grunge-x64.exe -Algorithm SHA256
 ```
 
-```text
-d96d5d247a760df93bfcc6bbb74c88468f4dbe0d77d140f933d658e585db212c
-```
+Expected R10 SHA-256 is `aba0d8dcd404261408f1dae7e49f616fdb55fa492cb246ef5655a5d836f2c0d5`.
 
-</details>
-
-## Project instructions
-
-Open the effort control beside the model to configure either mode.
-
-| Mode | What reaches the model |
-| :--- | :--- |
-| **Auto** | The full saved project guide on the first regular message of a new conversation. Later turns can refer to it in chat history. |
-| **Persistent** | A reminder on each turn to verify results, revise failed approaches, and report blockers. It sends no follow-up messages on its own. |
-
-Under **Auto → Customize AGENTS.md**, import Markdown or paste your own instructions. Save the guide and start a new chat. Vampcode keeps a local snapshot for each project. Reimport the file after editing it and keep credentials out of any text sent to your provider.
-
-Both modes include the selected provider and model ID. Provider quotas and model capabilities still apply.
-
-<details>
-<summary><strong>Example project guide</strong></summary>
-
-```markdown
-# Working in this repository
-
-Reproduce reported failures before changing code.
-Keep unrelated edits intact.
-Run the smallest test that covers the change, then the package suite.
-Include the commands you ran and any checks you could not complete.
-```
-
-</details>
+R10 and earlier require a manual upgrade. Starting with the R10.1 source build, Vampcode checks GitHub shortly after startup and every 12 hours for a newer Nocturne preview with a Windows installer. **View release** opens GitHub. **Later** dismisses the offer for that launch. The OpenCode engine check runs separately.
 
 ## Build from source
 
-Use Windows x64 with Git, Bun 1.5, Node.js 26 with npm, 7-Zip and NSIS 3.13. Adjust the tool paths to match your installation.
+For the published R10 snapshot, use [the attached R10 source archive](https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r10/Vampcode-Nocturne-R10-Grunge-Source.zip). The vampcode branch tracks development.
+
+On Windows x64, install Bun, Node.js with npm, 7-Zip and NSIS. From the repository root, run:
 
 ```powershell
-git clone --branch nocturne-r6 https://github.com/Hush4me/Vamp-code.git
-Set-Location Vamp-code
-.\vampcode\build.ps1 -SevenZip 'C:\Program Files\7-Zip\7z.exe' -NSIS 'C:\Program Files (x86)\NSIS\makensis.exe'
+node --test vampcode/safe-skills/bundle.test.mjs
+.\vampcode\build.ps1
 ```
 
-The [build script](vampcode/build.ps1) compiles the Electron desktop app, verifies the upstream runtime and engine downloads, and writes an installer in the repository root. Local builds can produce a different checksum.
+The build verifies the upstream desktop and engine archives before packaging. See [the build script](vampcode/build.ps1) for local archive and tool path options.
 
-Vampcode Preview stores its profile under `%APPDATA%\io.vampcode.desktop.preview`. The desktop shell is based on [OpenCode 1.19.6](https://github.com/anomalyco/opencode/tree/v1.19.6). See the [upstream README](README.opencode.md) and [MIT license](LICENSE).
-
----
-
-<p align="center"><img src="vampcode/art/vampcode.svg" width="38" alt="Vampcode" /><br/><sub>Vampcode Nocturne · Independent Windows desktop fork</sub></p>
+Vampcode is an independent fork of [OpenCode](https://github.com/anomalyco/opencode). See [LICENSE](LICENSE).

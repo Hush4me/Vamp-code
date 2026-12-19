@@ -5,12 +5,12 @@ SetCompressor /SOLID zlib
 !include "MUI2.nsh"
 !include "x64.nsh"
 
-!define APPID "io.vampcode.desktop.preview"
+!define APPID "io.vampcode.desktop.safe-skills-preview"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPID}"
 !ifdef SETUP_QA
   !define HOME "$TEMP\Vampcode Setup UI QA"
 !else
-  !define HOME "$LOCALAPPDATA\Programs\Vampcode Preview"
+  !define HOME "$LOCALAPPDATA\Programs\Vampcode Safe Skills Preview"
 !endif
 !if ! /FileExists "${PAYLOAD}\Vampcode.exe"
   !error "PAYLOAD must contain Vampcode.exe"
@@ -20,8 +20,8 @@ SetCompressor /SOLID zlib
   Name "Vampcode Setup UI QA"
   Caption "Vampcode Setup UI QA"
 !else
-  Name "Vampcode Preview"
-  Caption "Vampcode Preview Setup"
+  Name "Vampcode Safe Skills Preview"
+  Caption "Vampcode Safe Skills Preview Setup"
 !endif
 OutFile "${OUTPUT}"
 InstallDir "${HOME}"
@@ -72,7 +72,7 @@ FunctionEnd
 
 Function DesktopShortcut
   ClearErrors
-  CreateShortcut "$DESKTOP\Vampcode Preview.lnk" "$INSTDIR\app\Vampcode.exe"
+  CreateShortcut "$DESKTOP\Vampcode Safe Skills Preview.lnk" "$INSTDIR\app\Vampcode.exe"
   ${IfNot} ${Errors}
     WriteRegDWORD HKCU "${KEY}" "DesktopShortcut" 1
   ${EndIf}
@@ -90,8 +90,8 @@ Section
   !endif
   !ifndef SETUP_QA
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$SMPROGRAMS\Vampcode Preview.lnk" "$INSTDIR\app\Vampcode.exe"
-  WriteRegStr HKCU "${KEY}" "DisplayName" "Vampcode Preview"
+  CreateShortcut "$SMPROGRAMS\Vampcode Safe Skills Preview.lnk" "$INSTDIR\app\Vampcode.exe"
+  WriteRegStr HKCU "${KEY}" "DisplayName" "Vampcode Safe Skills Preview"
   WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.3.0"
   WriteRegStr HKCU "${KEY}" "Publisher" "Vampcode"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\app\Vampcode.exe"
@@ -120,10 +120,10 @@ Section "Uninstall"
   !include "${LIST}"
   !delfile "${LIST}"
   RMDir "$INSTDIR\app"
-  Delete "$SMPROGRAMS\Vampcode Preview.lnk"
+  Delete "$SMPROGRAMS\Vampcode Safe Skills Preview.lnk"
   ReadRegDWORD $0 HKCU "${KEY}" "DesktopShortcut"
   ${If} $0 == 1
-    Delete "$DESKTOP\Vampcode Preview.lnk"
+    Delete "$DESKTOP\Vampcode Safe Skills Preview.lnk"
   ${EndIf}
   DeleteRegKey HKCU "${KEY}"
   Delete "$INSTDIR\Uninstall.exe"

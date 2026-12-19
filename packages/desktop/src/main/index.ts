@@ -6,7 +6,8 @@ import { homedir, tmpdir } from "node:os"
 import { join } from "node:path"
 import { getCACertificates, setDefaultCACertificates } from "node:tls"
 import type { Event } from "electron"
-import { app, BrowserWindow, dialog } from "electron"
+import { app, BrowserWindow, dialog, shell } from "electron"
+import { checkPreview, currentPreview } from "./nocturne-update"
 
 import { Deferred, Effect, Fiber } from "effect"
 import contextMenu from "electron-context-menu"
@@ -126,7 +127,7 @@ const main = Effect.gen(function* () {
 
   process.env.OPENCODE_DISABLE_EMBEDDED_WEB_UI = "true"
 
-  const appId = ENGINE_PREVIEW ? "io.vampcode.desktop.preview" : app.isPackaged ? APP_IDS[CHANNEL] : APP_IDS.dev
+  const appId = ENGINE_PREVIEW ? "io.vampcode.desktop.safe-skills-preview" : app.isPackaged ? APP_IDS[CHANNEL] : APP_IDS.dev
   const onboardingTestRoot = ((): string | undefined => {
     if (!TEST_ONBOARDING) return
 
@@ -142,7 +143,7 @@ const main = Effect.gen(function* () {
     process.env.XDG_STATE_HOME = join(root, "state")
     return root
   })()
-  app.setName(ENGINE_PREVIEW ? "Vampcode Preview" : app.isPackaged ? APP_NAMES[CHANNEL] : APP_NAMES.dev)
+  app.setName(ENGINE_PREVIEW ? "Vampcode Safe Skills Preview" : app.isPackaged ? APP_NAMES[CHANNEL] : APP_NAMES.dev)
   app.setAppUserModelId(appId)
   app.setPath(
     "userData",
@@ -345,6 +346,32 @@ const main = Effect.gen(function* () {
     return updateDialog
   }
   if (engineUpdatesEnabled && !TEST_ONBOARDING) {
+    let offered = ""
+    const notify = async () => {
+      const update = await checkPreview()
+      const win = getLastFocusedWindow()
+      if (!update || offered === update.tag || !win || win.isDestroyed()) return
+      offered = update.tag
+      const choice = await dialog.showMessageBox(win, {
+        type: "info",
+        title: "Vampcode update available",
+        message: "Vampcode " + update.tag.slice(9).toUpperCase() + " is available",
+        detail: "You’re running " + currentPreview.slice(9).toUpperCase() + ". Review the Windows preview on GitHub before installing.",
+        buttons: ["View release", "Later"],
+        defaultId: 0,
+        cancelId: 1,
+      })
+      if (choice.response === 0) await shell.openExternal(update.url)
+    }
+    const checkDesktop = () => void notify().catch(() => {})
+    const startup = setTimeout(checkDesktop, 15000)
+    const periodic = setInterval(checkDesktop, 12 * 60 * 60 * 1000)
+    startup.unref()
+    periodic.unref()
+    app.once("will-quit", () => {
+      clearTimeout(startup)
+      clearInterval(periodic)
+    })
     const check = () => void engineUpdates.check()
     const first = setTimeout(check, 30_000 + Math.random() * 30_000)
     const recurring = setInterval(check, 12 * 60 * 60 * 1000)

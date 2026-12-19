@@ -64,12 +64,3 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  [data-component="animated-number"] [data-slot="animated-number-value"] {
-    transition-duration: 0ms;
-  }
-
-  [data-component="animated-number"] [data-slot="animated-number-strip"] {
-    transition-duration: 0ms;
-  }
-}

@@ -2,6 +2,7 @@ import { ImagePreview } from "@opencode-ai/ui/image-preview"
 import { useDialog } from "@opencode-ai/ui/context/dialog"
 import { For, createSignal, onCleanup } from "solid-js"
 import "./vamp-picker.css"
+import { effortDialogLimits, effortDialogPlacement } from "./prompt-input/effort-dialog-layout"
 import { active, toggle, workflow, readGuide, saveGuide } from "./prompt-input/vampcode-modes"
 import type { ReferenceInfo } from "@opencode-ai/sdk/v2/client"
 import { createEffect, createMemo, on, Show } from "solid-js"
@@ -487,6 +488,7 @@ function PromptInputV2ModelControl(props: {
   const level = () => props.model.variant.current() ?? "default"
   const index = () => Math.max(0,levels().indexOf(level()))
   let effort!: HTMLDialogElement
+  let effortBody!: HTMLDivElement
   const workspace = useSDK()
   const dir = () => workspace().directory
   const [draft, edit] = createSignal("")
@@ -515,41 +517,69 @@ function PromptInputV2ModelControl(props: {
     edit(readGuide(dir()))
     report("")
     effort.showModal()
-    effort.scrollTop = 0
-
+    effortBody.scrollTop = 0
+    const viewport = window.visualViewport
+    let frame = 0
+    let opening: Animation | undefined
+    let openingScale: readonly [number, number] | undefined
+    const openingFrames = ({ scaleX, scaleY }: ReturnType<typeof effortDialogPlacement>): Keyframe[] => [
+      { opacity: 0, transform: "scale(.24,.08)" },
+      { opacity: 1, transform: "scale(" + scaleX + "," + scaleY + ")", offset: 0.76 },
+      { opacity: 1, transform: "scale(1)" },
+    ]
     const position = () => {
       if (!effort.open) return
-      const box = anchor.getBoundingClientRect()
-      const center = box.left + box.width / 2
-      const height = effort.offsetHeight
-      const width = effort.offsetWidth
-      const above = box.top >= height + 17 || box.top > innerHeight - box.bottom
-      const left = Math.max(8, Math.min(innerWidth - width - 8, center - width / 2))
-      const preferred = above ? box.top - height - 9 : box.bottom + 9
-      const top = Math.max(8, Math.min(innerHeight - height - 8, preferred))
-      effort.style.left = left + "px"
-      effort.style.top = top + "px"
-      effort.style.transformOrigin = (center - left) + "px " + (above ? "100%" : "0%")
+      const limits = effortDialogLimits({
+        left: viewport?.offsetLeft ?? 0,
+        top: viewport?.offsetTop ?? 0,
+        width: viewport?.width ?? document.documentElement.clientWidth,
+        height: viewport?.height ?? document.documentElement.clientHeight,
+      })
+      effort.style.setProperty("--vc-orbit-max-width", limits.width + "px")
+      effort.style.setProperty("--vc-orbit-max-height", limits.height + "px")
+      effort.toggleAttribute("data-compact", limits.height < 300)
+      const placement = effortDialogPlacement(limits, anchor.getBoundingClientRect(), effort.offsetWidth, effort.offsetHeight)
+      effort.style.left = placement.left + "px"
+      effort.style.top = placement.top + "px"
+      effort.style.transformOrigin = placement.originX + "px " + placement.originY + "px"
+      if ((opening?.playState === "running" || opening?.playState === "paused") &&
+          opening.effect instanceof KeyframeEffect &&
+          (openingScale?.[0] !== placement.scaleX || openingScale?.[1] !== placement.scaleY)) {
+        opening.effect.setKeyframes(openingFrames(placement))
+        openingScale = [placement.scaleX, placement.scaleY]
+      }
+      return placement
     }
-    const observer = new ResizeObserver(position)
+    const schedule = () => {
+      if (frame || !effort.open) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        position()
+      })
+    }
+    const observer = new ResizeObserver(schedule)
     observer.observe(anchor)
     observer.observe(effort)
-    window.addEventListener("resize", position)
+    window.addEventListener("resize", schedule)
+    viewport?.addEventListener("resize", schedule)
+    viewport?.addEventListener("scroll", schedule)
     const stop = () => {
+      cancelAnimationFrame(frame)
+      opening?.cancel()
       observer.disconnect()
-      window.removeEventListener("resize", position)
-      effort.removeEventListener("close", stop)
+      window.removeEventListener("resize", schedule)
+      viewport?.removeEventListener("resize", schedule)
+      viewport?.removeEventListener("scroll", schedule)
+      effort.removeEventListener("close", onEffortClose)
+      if (stopPositioning === stop) stopPositioning = undefined
     }
+    const onEffortClose = () => { if (!effort.open) stop() }
     stopPositioning = stop
-    effort.addEventListener("close", stop)
-    position()
-    if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
-      effort.animate([
-        {opacity:0,transform:"scale(.24,.08)"},
-        {opacity:1,transform:"scale(1.025,1.035)",offset:.76},
-        {opacity:1,transform:"scale(1)"},
-      ],{duration:335,easing:"cubic-bezier(.21,.76,.27,1)"})
-    }
+    effort.addEventListener("close", onEffortClose)
+    const placement = position()
+    if (!placement) return
+    openingScale = [placement.scaleX, placement.scaleY]
+    opening = effort.animate(openingFrames(placement), { duration: 335, easing: "cubic-bezier(.21,.76,.27,1)" })
   }
   const amount = () => index()/Math.max(1,levels().length-1)
   const choose = (i:number) => props.model.variant.set(i ? levels()[i] : undefined)
@@ -561,13 +591,13 @@ function PromptInputV2ModelControl(props: {
     <button class="vc-level" type="button" aria-haspopup="dialog" aria-label="Adjust effort"
       onClick={e => openEffort(e.currentTarget)}>
       <svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true">
-        <For each={[0,1,2,3]}>{n => <path d={`M${n*5+1} 15l2 -${4+n*3}`} stroke-width="3" stroke={n<=amount()*3?"#ff3758":"#786570"} />}</For>
+        <For each={[0,1,2,3]}>{n => <path d={`M${n*5+1} 15l2 -${4+n*3}`} stroke-width="3" stroke={n<=amount()*3?"var(--vc-flare, #ff3758)":"#786570"} />}</For>
       </svg>
       {levels().length===1?"Fixed":level()}
       <Show when={active(dir(),"auto")}> · Auto</Show>
       <Show when={active(dir(),"persistent")}> · Persistent</Show>
     </button>
-    <dialog class="vc-orbit" ref={effort} aria-label="Reasoning effort" onClose={props.onClose}
+    <dialog class="vc-orbit" ref={effort} aria-label="Reasoning effort" onClose={() => { if (!effort.open) props.onClose() }}
       onClick={e => {
         const r=effort.getBoundingClientRect()
         if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) {
@@ -576,18 +606,19 @@ function PromptInputV2ModelControl(props: {
       }}
       style={{"--heat":String(amount()),"--lit":amount()*100+"%"}}>
       <header>Reasoning effort<button type="button" onClick={()=>effort.close()}>Done</button></header>
+      <div class="vc-orbit-body" ref={effortBody}>
       <div class="vc-eclipse">
-        <svg viewBox="0 0 680 248" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <circle cx="340" cy="124" r="85" fill="#0c060e" stroke="#ff3856" stroke-width="2"/>
+        <svg viewBox="0 0 680 248" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <circle cx="340" cy="124" r="85" fill="#0c060e" stroke="var(--vc-flare, #ff3758)" stroke-width="2"/>
           <For each={Array.from({length:72},(_,i)=>i)}>{i=>
             <path transform={`rotate(${i*5} 340 124)`} d={`M340 28 v-${i%6===0?17:6}`}
-              stroke={i<amount()*72?"#ff5069":"#854053"} stroke-width="2"/>
+              stroke={i<amount()*72?"var(--vc-flare, #ff3758)":"#854053"} stroke-width="2"/>
           }</For>
           <For each={[-1,1]}>{side=>
             <g transform={`translate(340 124) scale(${side} 1)`}>
               <For each={Array.from({length:16},(_,i)=>i)}>{i=>
                 <path class="vc-plume" style={{"animation-delay":-i*.13+"s"}} d={`M119 ${i*2-14} Q170 ${i*5-85} 219 ${i*6-36} T370 ${i*11-98}`}
-                  fill="none" stroke="#ff3658" stroke-width="1.4"/>
+                  fill="none" stroke="var(--vc-flare, #ff3758)" stroke-width="1.4"/>
               }</For>
             </g>
           }</For>
@@ -606,7 +637,7 @@ function PromptInputV2ModelControl(props: {
             <button type="button" title="Ask the model to retry and verify within this turn" aria-pressed={active(dir(),"persistent")} onClick={()=>toggle(dir(),"persistent")}>Persistent</button>
             <button type="button" aria-pressed={active(dir(),"auto")} onClick={()=>toggle(dir(),"auto")}>Auto</button>
           </div>
-          <details ref={options} onToggle={() => { if (options.open) effort.scrollTop = options.offsetTop - 48 }}>
+          <details ref={options}>
             <summary>Auto · Customize AGENTS.md</summary>
             <p>Auto adds these instructions to the first message in each new chat. Leave secrets out.</p>
             <input ref={file} type="file" hidden accept=".md,.markdown,.txt" onChange={importGuide}/>
@@ -624,6 +655,7 @@ function PromptInputV2ModelControl(props: {
             <span role="status">{notice()}</span>
           </details>
       </footer>
+      </div>
     </dialog>
     <dialog ref={panel} class="vc-picker" aria-label="Model and effort" onClose={props.onClose}>
         <header><strong>Choose model</strong><button type="button" onClick={() => panel.close()}>Done</button></header>

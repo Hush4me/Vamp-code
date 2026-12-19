@@ -9,6 +9,7 @@ import rain from "./themes/vampcode-rain.json"
 import aurora from "./themes/vampcode-aurora.json"
 import eclipse from "./themes/vampcode-eclipse.json"
 import vampcodeThemeJson from "./themes/vampcode.json"
+import { animatedScene, animatedScenes, sceneCss, sceneTheme } from "./vampcode-scenes"
 import { resolveThemeVariant, themeToCss } from "./resolve"
 import { resolveThemeVariantV2, themeV2ToCss } from "./v2/resolve"
 import type { DesktopTheme } from "./types"
@@ -23,7 +24,7 @@ const STORAGE_KEYS = {
 } as const
 
 const THEME_STYLE_ID = "oc-theme"
-const scenes = [vampcodeThemeJson, aurora, eclipse, rain] as DesktopTheme[]
+const scenes = [...([vampcodeThemeJson, aurora, eclipse, rain] as DesktopTheme[]), ...animatedScenes.map(sceneTheme)]
 const sceneIds = scenes.map(theme => theme.id)
 
 function normalize(id: string | null | undefined) {
@@ -82,7 +83,8 @@ function variantCss(theme: DesktopTheme, mode: "light" | "dark") {
   const variant = theme[mode]
   const css = themeToCss(resolveThemeVariant(variant, dark))
   const v2 = themeV2ToCss(resolveThemeVariantV2(variant, dark))
-  const result = css + "\n  " + v2
+  const scene = animatedScene(theme.id)
+  const result = css + "\n  " + v2 + (scene ? "\n  " + sceneCss(scene) : "")
   cache[mode] = result
   compiled.set(theme, cache)
   return result
@@ -100,6 +102,7 @@ function applyThemeCss(theme: DesktopTheme, themeId: string, mode: "light" | "da
   document.getElementById("oc-theme-preload")?.remove()
   ensureThemeStyleElement().textContent = fullCss
   document.documentElement.dataset.theme = themeId
+  document.documentElement.toggleAttribute("data-vc-atmosphere", !!animatedScene(themeId))
   document.documentElement.dataset.colorScheme = mode
   document.documentElement.style.backgroundColor = isDark ? "#080808" : "#fafafa"
 

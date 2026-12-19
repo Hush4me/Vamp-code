@@ -19,17 +19,32 @@
   background: radial-gradient(ellipse 78% 60% at 82% 66%, #701530, transparent 82%),
     linear-gradient(#09080c 0%, #170b18 42%, #5b1127 70%, #180914 95%);
 }
+.nightfall::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse at center,transparent 38%,#05010355 95%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='174' height='174'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h174v174H0z'/%3E%3C/svg%3E");
+  opacity:.13;
+  mask-image:radial-gradient(ellipse,transparent 18%,black 85%);
+}
 :root[data-color-scheme="light"] .nightfall { opacity: .32; }
+:root[data-vc-atmosphere] .nightfall {
+  background:
+    linear-gradient(119deg, color-mix(in srgb,var(--vc-atmosphere-glow) 23%,transparent), transparent 31% 69%, color-mix(in srgb,var(--vc-atmosphere-glow) 20%,transparent)),
+    linear-gradient(12deg,var(--vc-atmosphere-ground),transparent 43%),
+    var(--vc-atmosphere-night, #100b15);
+}
+:root[data-vc-atmosphere] .nightfall > :is(svg, .blood-moon, .vamp-mist, .vc-curtain) { display: none; }
 :root[data-theme="vampcode-aurora"] .nightfall {
-  background: radial-gradient(ellipse at 64% 80%,#246569,transparent 70%),linear-gradient(#030a19,#102839 55%,#13303a);
+  background: radial-gradient(ellipse at 64% 80%,#334448,transparent 70%),linear-gradient(#060609,#12151b 55%,#40101c);
   --vc-tone: 178deg;
 }
 :root[data-theme="vampcode-eclipse"] .nightfall {
-  background: radial-gradient(ellipse at 81% 29%,#52216d,transparent 40%),linear-gradient(#090514,#221437 54%,#643672);
+  background: radial-gradient(ellipse at 81% 29%,#52173d,transparent 40%),linear-gradient(#08050a,#180d1d 54%,#491124);
   --vc-tone: 291deg;
 }
 :root[data-theme="vampcode-rain"] .nightfall {
-  background: radial-gradient(ellipse at 78% 37%,#25466a,transparent 46%),linear-gradient(#050812,#0e1b31 50%,#204669);
+  background: radial-gradient(ellipse at 78% 37%,#303549,transparent 46%),linear-gradient(#070608,#100d16 50%,#390e19);
   --vc-tone: 227deg;
 }
 .nightfall > svg, .nightfall .vamp-mist { filter:hue-rotate(var(--vc-tone,0deg)); }
@@ -62,9 +77,6 @@
   box-shadow: 4px 2px 9px #fff,0 0 35px #ca68ff,0 0 115px #a148f990;
 }
 :root[data-theme="vampcode-eclipse"] .blood-moon svg { display:none; }
-@media (prefers-reduced-motion:reduce) {
-  .nightfall .vc-curtain { animation-duration:45s; }
-}
 .blood-moon {
   position: absolute;
   top: 9%;
@@ -90,12 +102,10 @@
   background: radial-gradient(ellipse 35% 5% at 18% 66%,#ef264325,transparent),
     radial-gradient(ellipse 24% 3% at 82% 58%,#ff32451f,transparent);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .nightfall .blood-moon { animation: vc-tide 5s ease-in-out infinite alternate; }
-  .nightfall .vamp-mist { animation: drift 7s ease-in-out infinite alternate; }
-}
+.nightfall .blood-moon { animation: vc-tide 5s ease-in-out infinite alternate; }
+.nightfall .vamp-mist { animation: drift 7s ease-in-out infinite alternate; }
 @keyframes vc-tide { from {transform:translate(-50%,0)} to {transform:translate(-50%,4%) scale(1.015)} }
-@media (prefers-reduced-motion:no-preference){ .vamp-composer { animation: rise-in .42s ease-out; } }
+.vamp-composer { animation: rise-in .42s ease-out; }
 @keyframes drift { from { transform:translateX(-9%) } to { transform:translateX(9%) } }
 @keyframes flight {
   from { transform: translate(22vw,5vh) scale(.6); opacity:0 }
@@ -116,16 +126,14 @@
   opacity: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  /* The moving edge signals that the local server is still starting. */
-  [data-component="logo-splash"] [data-slot="trace"] {
-    animation: vampcode-trace 1.6s linear infinite;
-  }
+/* The moving edge signals that the local server is still starting. */
+[data-component="logo-splash"] [data-slot="trace"] {
+  animation: vampcode-trace 1.6s linear infinite;
+}
 
-  /* Join the mark to the name once when the workspace becomes available. */
-  [data-component="vampcode"] > g:last-child {
-    animation: vampcode-settle 340ms cubic-bezier(0.18, 0.72, 0.22, 1) both;
-  }
+/* Join the mark to the name once when the workspace becomes available. */
+[data-component="vampcode"] > g:last-child {
+  animation: vampcode-settle 340ms cubic-bezier(0.18, 0.72, 0.22, 1) both;
 }
 
 @keyframes vampcode-trace {

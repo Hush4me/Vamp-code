@@ -59,19 +59,12 @@ Function VcSurface
   StrCpy $VcMotionTicks 0
   StrCpy $VcBitmap 0
   Call VcDrawFrame
-  ; SPI_GETCLIENTAREAANIMATION respects Windows' "Animation effects" setting.
-  System::Call 'user32::SystemParametersInfoW(i 0x1042, i 0, *i .r0, i 0)i.r1'
   !ifdef SETUP_QA_ANIMATE
     !ifndef SETUP_QA
       !error "SETUP_QA_ANIMATE is only available in a dummy setup build"
     !endif
-    ${NSD_CreateTimer} VcMotionTick 115
-  !else
-    ${If} $1 != 0
-    ${AndIf} $0 != 0
-      ${NSD_CreateTimer} VcMotionTick 115
-    ${EndIf}
   !endif
+  ${NSD_CreateTimer} VcMotionTick 115
 FunctionEnd
 
 Function VcWelcome
@@ -82,7 +75,7 @@ Function VcWelcome
   SendMessage $0 ${WM_SETFONT} $VcTitleFont 1
   !insertmacro VcLabel 39% 32u "The Preview installs next to your existing app. It leaves your projects, chats, and settings alone." ${VC_MUTED}
   !insertmacro VcLabel 70% 12u "OpenCode 2.6.4  /  Windows x64" ${VC_ACCENT}
-  !insertmacro VcLabel 81% 22u "Setup adds Vampcode Preview to the Start menu." ${VC_MUTED}
+  !insertmacro VcLabel 81% 22u "Setup adds Vampcode Safe Skills Preview to the Start menu." ${VC_MUTED}
   nsDialogs::Show
 FunctionEnd
 
@@ -92,8 +85,8 @@ Function VcFinish
   SendMessage $1 ${WM_SETTEXT} 0 "STR:Finish"
   !insertmacro VcLabel 16% 29u "Vampcode is ready" ${VC_FG}
   SendMessage $0 ${WM_SETFONT} $VcTitleFont 1
-  !insertmacro VcLabel 39% 25u "Open a project folder in Vampcode Preview to start a session." ${VC_MUTED}
-  ${NSD_CreateCheckbox} 38% 62% 57% 16u "Launch Vampcode Preview"
+  !insertmacro VcLabel 39% 25u "Open a project folder in Vampcode Safe Skills Preview to start a session." ${VC_MUTED}
+  ${NSD_CreateCheckbox} 38% 62% 57% 16u "Launch Vampcode Safe Skills Preview"
   Pop $VcChoiceLaunch
   ; Un-themed native checkboxes honor the requested foreground; their labels remain real and focusable.
   System::Call 'uxtheme::SetWindowTheme(p $VcChoiceLaunch,w " ",w " ")'
@@ -125,7 +118,7 @@ Function VcFinishLeave
 FunctionEnd
 
 Function VcProgress
-  !insertmacro MUI_HEADER_TEXT "Installing Vampcode Preview" "Setting up the app and OpenCode 2.6.4."
+  !insertmacro MUI_HEADER_TEXT "Installing Vampcode Safe Skills Preview" "Setting up the app and OpenCode 2.6.4."
   SetCtlColors $mui.Header.Text ${VC_FG} ${VC_BG}
   SetCtlColors $mui.Header.SubText ${VC_MUTED} ${VC_BG}
   SetCtlColors $mui.Header.Background ${VC_FG} ${VC_BG}

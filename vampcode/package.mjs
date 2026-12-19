@@ -1,5 +1,6 @@
 import { createPackageWithOptions, extractAll } from "@electron/asar"
 import { rcedit } from "rcedit"
+import { installSafeSkills } from "./safe-skills/bundle.mjs"
 import { installCatalog } from "./catalog.mjs"
 import { cpSync, readFileSync, writeFileSync, mkdirSync, renameSync, rmSync } from "node:fs"
 import { join, resolve } from "node:path"
@@ -20,6 +21,10 @@ writeFileSync(join(src,"package.json"), JSON.stringify(pkg,null,2))
 for (const dir of ["renderer","preload"]) rmSync(join(src,"out",dir), {recursive:true})
 cpSync(resolve(root,"../packages/desktop/out"),join(src,"out"),{recursive:true})
 cpSync(resolve(root,"../LICENSE"),join(app,"LICENSE.OpenCode.txt"))
+for (const notice of ["LICENSE.Solid-Sonner.txt", "LICENSE.DndKit-DOM.txt"]) {
+  cpSync(join(root, "renderer-notices", notice), join(app, notice))
+}
+installSafeSkills(join(app,"resources","vampcode-skills"))
 installCatalog(join(app,"resources","vampcode-skills"))
 for (const ext of ["ico","png"]) {
   for (const dest of [src,app]) {

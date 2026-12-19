@@ -1,0 +1,15 @@
+Vampcode Nocturne: reviewed skills
+
+The six packaged guides are original Vampcode editions, not copies of upstream SKILL.md files.
+REA, Crackme and Z-Word are independent local analysis guides. External engines are optional and supplied separately.
+No upstream scripts, reference files, libraries, hooks, installers or binaries are included.
+
+karpathy-guidelines: Coding guidelines inspired by the Karpathy Guidelines project.
+Source reference: https://github.com/Sspacegray/Andrej-Karpathy-Skills
+The source declares MIT, but a verified full notice was not available; its text is not redistributed.
+
+caveman: Concise writing guide inspired by Julius Brussee's Caveman.
+Source reference: https://github.com/JuliusBrussee/caveman/tree/c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97
+
+graphify: Instructions for querying an existing local graph using the separately installed Graphify CLI.
+Source reference: https://github.com/Graphify-Labs/graphify/tree/05849b4d4fca94a4cba8b70501346720246106ed

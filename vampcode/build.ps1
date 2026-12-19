@@ -3,9 +3,11 @@ param(
   [string]$NSIS = "${env:ProgramFiles(x86)}\NSIS\makensis.exe",
   [string]$EngineArchive,
   [string]$DesktopInstaller,
-  [string]$Output
+  [string]$Output,
+  [switch]$Offline
 )
 $ErrorActionPreference = 'Stop'
+if ($Offline -and (!$DesktopInstaller -or !$EngineArchive)) { throw 'Offline builds require both local archives' }
 function Assert-ExitCode([string]$step) {
   if ($LASTEXITCODE -ne 0) { throw "$step exited with $LASTEXITCODE" }
 }
@@ -16,7 +18,7 @@ $installer = if ($Output) {
   if (Test-Path -LiteralPath $path) { throw 'The requested output already exists' }
   $path
 } else {
-  Join-Path $repo 'Vampcode-Engine-2.6.4-Updater-Preview-Setup-x64.exe'
+  Join-Path $repo 'Vampcode-Nocturne-2.6.4-Safe-Skills-Preview-x64.exe'
 }
 if ($DesktopInstaller) { $DesktopInstaller = (Resolve-Path -LiteralPath $DesktopInstaller).Path }
 if ($EngineArchive) { $EngineArchive = (Resolve-Path -LiteralPath $EngineArchive).Path }
@@ -35,8 +37,10 @@ try {
   Assert-ExitCode 'Extract installer'
   & $SevenZip x "$build\archive\`$PLUGINSDIR\app-64.7z" "-o$build\base" -y
   Assert-ExitCode 'Extract desktop'
-  bun install --ignore-scripts --frozen-lockfile --filter '@opencode-ai/desktop'
-  Assert-ExitCode 'Desktop dependencies'
+  if (!$Offline) {
+    bun install --ignore-scripts --frozen-lockfile --filter '@opencode-ai/desktop'
+    Assert-ExitCode 'Desktop dependencies'
+  }
   Set-Location "$repo\packages\desktop"
   $env:VAMPCODE_SIDECAR = 'prebuilt'
   $env:OPENCODE_CHANNEL = 'prod'
@@ -44,8 +48,10 @@ try {
   bun run electron-vite build
   Assert-ExitCode 'Build desktop'
   Set-Location $PSScriptRoot
-  npm.cmd ci --ignore-scripts --no-audit --no-fund
-  Assert-ExitCode 'Packaging dependencies'
+  if (!$Offline) {
+    npm.cmd ci --ignore-scripts --no-audit --no-fund
+    Assert-ExitCode 'Packaging dependencies'
+  }
   node package.mjs "$build\base" "$build\stage"
   Assert-ExitCode 'Assemble desktop'
   $engineZip = Join-Path $build 'opencode-engine.zip'
