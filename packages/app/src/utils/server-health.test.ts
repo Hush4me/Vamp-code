@@ -29,6 +29,20 @@ describe("checkServerHealth", () => {
     expect(request?.pathname).toBe("/api/health")
   })
 
+  test("detects the OpenCode 2.6 server info response", async () => {
+    const headers: string[] = []
+    const fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = input instanceof URL ? input : new URL(input instanceof Request ? input.url : input)
+      if (url.pathname !== "/api/info") return new Response(undefined, { status: 404 })
+      headers.push(new Headers(input instanceof Request ? input.headers : init?.headers).get("authorization") ?? "")
+      return Response.json({ version: "2.6.4", pid: 123, urls: [], paths: { tmp: "/tmp" } })
+    }) as typeof globalThis.fetch
+
+    expect(await checkServerHealth({ ...server, username: "opencode", password: "test" }, fetch))
+      .toEqual({ healthy: true, version: "2.6.4" })
+    expect(headers).toEqual(["Basic " + btoa("opencode:test")])
+  })
+
   test("falls back to the V1 health endpoint", async () => {
     const paths: string[] = []
     const fetch = (async (input: RequestInfo | URL) => {
@@ -39,7 +53,7 @@ describe("checkServerHealth", () => {
     }) as unknown as typeof globalThis.fetch
 
     expect(await checkServerHealth(server, fetch)).toEqual({ healthy: true, version: "1.18.4" })
-    expect(paths).toEqual(["/api/health", "/global/health"])
+    expect(paths).toEqual(["/api/health", "/api/info", "/global/health"])
   })
 
   test("falls back when the current health response is malformed", async () => {
@@ -52,7 +66,7 @@ describe("checkServerHealth", () => {
     }) as unknown as typeof globalThis.fetch
 
     expect(await checkServerHealth(server, fetch)).toEqual({ healthy: true, version: "1.18.4" })
-    expect(paths).toEqual(["/api/health", "/global/health"])
+    expect(paths).toEqual(["/api/health", "/api/info", "/global/health"])
   })
 
   test("allows slow servers thirty seconds by default", async () => {
@@ -172,7 +186,7 @@ describe("checkServerHealth", () => {
       retryDelayMs: 1,
     })
 
-    expect(count).toBe(6)
+    expect(count).toBe(9)
     expect(result).toEqual({ healthy: false })
   })
 })

@@ -13,6 +13,8 @@ import { useGlobal } from "./global"
 import { ServerScope } from "@/utils/server-scope"
 import { detectServerProtocol, type ServerProtocol } from "@/utils/server-protocol"
 import { createCompatibleApi, type CompatibleApi } from "@/utils/server-compat"
+import { normalizeSessionInfo } from "@/utils/session"
+import { normalizeV2SessionEvent } from "./server-session-v2-reducer"
 
 const isAbortError = (error: unknown) =>
   error !== null && typeof error === "object" && "name" in error && error.name === "AbortError"
@@ -25,7 +27,8 @@ type CurrentDelta = Extract<
   { type: "session.text.delta" | "session.reasoning.delta" | "session.tool.input.delta" | "session.compaction.delta" }
 >
 
-export function adaptServerEvent(event: OpenCodeEvent): ServerEvent {
+export function adaptServerEvent(wire: OpenCodeEvent): ServerEvent {
+  const event = normalizeV2SessionEvent(wire)
   if (event.type === "permission.v2.asked") {
     return {
       id: event.id,
@@ -284,6 +287,30 @@ function createServerSdkContextBase(server: ServerConnection.Any, scope: ServerS
             if (legacy && event.payload.type === "sync") continue
             const directory = legacy ? (event.directory ?? "global") : (event.location?.directory ?? "global")
             const payload = legacy ? (event.payload as Event) : adaptServerEvent(event)
+            if (!legacy) {
+              const kind: string = event.type
+              const data = event.data
+              // Recent engines emit lifecycle changes rather than the full legacy Session.
+              const refresh =
+                kind === "session.created" || kind === "session.updated" ||
+                kind === "session.renamed" || kind === "session.moved" ||
+                kind === "session.archived" || kind === "session.unarchived"
+              if (refresh && data && typeof data === "object" && !("info" in data) &&
+                  "sessionID" in data && typeof data.sessionID === "string") {
+                const session = await eventApi.session
+                  .get({ sessionID: data.sessionID }, { signal: AbortSignal.any([attempt.signal, AbortSignal.timeout(5000)]) })
+                  .then(normalizeSessionInfo)
+                  .catch(() => undefined)
+                if (!session) continue
+                const normalized = {
+                  ...payload,
+                  type: kind === "session.created" ? "session.created" : "session.updated",
+                  properties: { info: session },
+                } as ServerEvent
+                if (enqueueServerEvent(queue, { directory: session.directory || directory, payload: normalized })) schedule()
+                continue
+              }
+            }
             if (enqueueServerEvent(queue, { directory, payload })) schedule()
 
             if (Date.now() - yielded < STREAM_YIELD_MS) continue

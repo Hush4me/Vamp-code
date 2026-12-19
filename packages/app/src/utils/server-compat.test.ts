@@ -4,7 +4,7 @@ import { createCompatibleApi } from "./server-compat"
 
 function setup(
   protocol: "v1" | "v2" | Promise<"v1" | "v2">,
-  responses?: { vcs?: { branch: string; default_branch: string } },
+  responses?: { vcs?: { branch: string; default_branch: string }; questionStatus?: number },
 ) {
   const requests: Request[] = []
   const fetcher = Object.assign(
@@ -37,6 +37,22 @@ function setup(
       }
       if (request.method === "GET" && new URL(request.url).pathname === "/vcs")
         return Response.json(responses?.vcs ?? {})
+      if (request.method === "GET" && new URL(request.url).pathname === "/api/session/ses_1")
+        return Response.json({ data: { id: "ses_1", agent: "plan", model: { id: "other", providerID: "opencode" } } })
+      if (request.method === "GET" && new URL(request.url).pathname === "/api/location") {
+        const directory = new URL(request.url).searchParams.get("location[directory]") ?? "/canonical"
+        return Response.json({ directory, project: { id: "project_fixture", directory: "/canonical" } })
+      }
+      if (request.method === "GET" && new URL(request.url).pathname === "/api/project") {
+        return Response.json([
+          { id: "project_fixture", canonical: "/canonical", sandboxes: ["/workspace"], time: { created: 0, updated: 0 } },
+          { id: "older", worktree: "/older", sandboxes: [], time: { created: 0, updated: 0 } },
+        ])
+      }
+      if (request.method === "GET" && ["/api/project/current", "/api/project/project_fixture/directories", "/api/question/request"].includes(new URL(request.url).pathname)) {
+        return new Response(null, { status: request.url.includes("/api/question/request") ? responses?.questionStatus ?? 404 : 404 })
+      }
+
       if (request.method === "GET") return Response.json([])
       return new Response(undefined, { status: 204 })
     },
@@ -53,6 +69,87 @@ function setup(
 }
 
 describe("createCompatibleApi", () => {
+  test("resolves the current V2 project from the location, including a Default Project path", async () => {
+    const { api, requests } = setup("v2")
+    const directory = "C:/Users/test/Documents/Default Project"
+    await expect(api.project.current({ location: { directory } })).resolves.toEqual({
+      id: "project_fixture",
+      directory: "/canonical",
+    })
+    const url = new URL(requests[0]!.url)
+    expect(url.pathname).toBe("/api/location")
+    expect(url.searchParams.get("location[directory]")).toBe(directory)
+  })
+
+  test("reads modern canonical project roots and known workspaces when the directory route is absent", async () => {
+    const { api, requests } = setup("v2")
+    const projects = await api.project.list()
+    expect(projects.map((project) => project.worktree)).toEqual(["/canonical", "/older"])
+    await expect(api.project.directories({ projectID: "project_fixture" })).resolves.toEqual([
+      { directory: "/canonical" }, { directory: "/workspace" },
+    ])
+    expect(requests.map((request) => new URL(request.url).pathname)).toEqual([
+      "/api/project", "/api/project/project_fixture/directories", "/api/project",
+    ])
+  })
+
+  test("does not fail project startup if a modern engine has no legacy questions route", async () => {
+    const { api } = setup("v2")
+    const directory = "/test"
+    await expect(api.question.request.list({ location: { directory } })).resolves.toMatchObject({
+      location: { directory },
+      data: [],
+    })
+  })
+
+
+
+  test("does not hide access and server errors from the legacy question endpoint", async () => {
+    for (const status of [401, 500]) {
+      const { api, requests } = setup("v2", { questionStatus: status })
+      await expect(api.question.request.list({ location: { directory: "/test" } })).rejects.toBeDefined()
+      expect(requests.map((request) => new URL(request.url).pathname)).toEqual(["/api/question/request"])
+    }
+  })
+
+
+  test("sends the selected agent and model before a current-protocol followup", async () => {
+    const { api, requests } = setup("v2")
+    await api.session.prompt({
+      sessionID: "ses_1",
+      id: "msg_1",
+      text: "hi",
+      agent: "build",
+      model: { providerID: "opencode", modelID: "deepseek-v4.1-flash-free" },
+      variant: "high",
+    })
+    expect(requests.map((request) => new URL(request.url).pathname)).toEqual([
+      "/api/session/ses_1",
+      "/api/session/ses_1/agent",
+      "/api/session/ses_1/model",
+      "/api/session/ses_1/prompt",
+    ])
+    expect(await requests[1]!.json()).toEqual({ agent: "build" })
+    expect(await requests[2]!.json()).toEqual({
+      model: { id: "deepseek-v4.1-flash-free", providerID: "opencode", variant: "high" },
+    })
+  })
+
+  test("does not switch an unchanged model or agent", async () => {
+    const { api, requests } = setup("v2")
+    await api.session.prompt({
+      sessionID: "ses_1",
+      text: "hi",
+      agent: "plan",
+      model: { providerID: "opencode", modelID: "other" },
+    })
+    expect(requests.map((request) => new URL(request.url).pathname)).toEqual([
+      "/api/session/ses_1",
+      "/api/session/ses_1/prompt",
+    ])
+  })
+
+
   /*
   test("routes V1 archive through the legacy session update", async () => {
     const { api, requests } = setup("v1")

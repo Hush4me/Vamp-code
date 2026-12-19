@@ -12,7 +12,7 @@ import type {
   Todo,
 } from "@opencode-ai/sdk/v2/client"
 import type { FileDiffInfo } from "@opencode-ai/client/promise"
-import { batch } from "solid-js"
+import { batch, getOwner, onCleanup } from "solid-js"
 import { createStore, produce, reconcile } from "solid-js/store"
 import { message as cleanMessage } from "@/utils/diffs"
 import { sessionNotFoundError } from "@/utils/server-errors"
@@ -22,6 +22,7 @@ import { compareMessages, messageKey, normalizeSessionMessages } from "@/utils/s
 import { dropSessionCaches, pickSessionCacheEvictions, SESSION_CACHE_LIMIT } from "./global-sync/session-cache"
 import { createV2SessionReducer, type V2SessionReduction } from "./server-session-v2-reducer"
 import type { ServerApi } from "@/utils/server"
+import { providerFailure, type SessionFeedback } from "@/utils/session-feedback"
 
 type MessageApi = ServerApi["message"]
 
@@ -195,6 +196,7 @@ export function createServerSession(
   const options = messageApi ? currentOptions : (sessionApiOrOptions as ServerSessionOptions | undefined)
   const [data, setData] = createStore({
     info: {} as Record<string, Session | undefined>,
+    session_feedback: {} as Record<string, SessionFeedback | undefined>,
     session_status: {} as Record<string, SessionStatus>,
     session_diff: {} as Record<string, FileDiffInfo[]>,
     todo: {} as Record<string, Todo[]>,
@@ -207,6 +209,24 @@ export function createServerSession(
     session_working(id: string) {
       return (this.session_status[id]?.type ?? "idle") !== "idle"
     },
+  })
+  type WatchedTurn = {
+    messageID: string
+    timer: ReturnType<typeof setTimeout>
+    settling: boolean
+    succeeded?: boolean
+    checking?: boolean
+    lastProgressAt: number
+    legacyError?: { error: unknown }
+    check: (quiet?: boolean) => Promise<void>
+  }
+  const watched = new Map<string, WatchedTurn>()
+  const forget = (id: string) => {
+    clearTimeout(watched.get(id)?.timer)
+    watched.delete(id)
+  }
+  if (getOwner()) onCleanup(() => {
+    for (const id of watched.keys()) forget(id)
   })
   const requests = new Map<string, Promise<Session>>()
   const inflight = new Map<string, Promise<void>>()
@@ -481,6 +501,7 @@ export function createServerSession(
       if (evicted.has(item.sessionID)) deltaBases.delete(partID)
     }
     sessionIDs.forEach((sessionID) => {
+      forget(sessionID)
       generations.delete(sessionID)
       clearOptimistic(sessionID)
       requests.delete(sessionID)
@@ -495,6 +516,7 @@ export function createServerSession(
     setData(
       produce((draft) => {
         dropSessionCaches(draft, sessionIDs)
+        for (const id of sessionIDs) delete draft.session_feedback[id]
       }),
     )
     setMeta(
@@ -842,9 +864,187 @@ export function createServerSession(
         resolve(sessionID, options),
         cached && !options?.force
           ? Promise.resolve()
-          : loadMessages(sessionID, options?.messageLimit ?? meta.limit[sessionID] ?? initialMessagePageSize),
+          : loadMessages(sessionID, (options?.messageLimit ?? meta.limit[sessionID]) || initialMessagePageSize),
       ])
     })
+  }
+
+  const hasUserTurn = async (sessionID: string) => {
+    if (data.session_message[sessionID]?.some((message) => message.type === "user")) return true
+    if (data.message[sessionID]?.some((message) => {
+      if (message.role !== "user") return false
+      const pending = optimistic.get(sessionID)?.get(message.id)
+      return !pending || pending.confirmedMessage === true
+    })) return true
+
+    // Query saved history, not the local optimistic messages waiting for admission.
+    const request = { signal: AbortSignal.timeout(5_000) }
+    const scanned = new Set<string>()
+    let cursor: string | undefined
+    if (messageApi && (await options?.protocol) !== "v1") {
+      do {
+        const page = await messageApi.list(cursor ? { sessionID, limit: 50, cursor } : { sessionID, limit: 50, order: "asc" }, request)
+        if (page.data.some((message) => message.type === "user")) return true
+        cursor = page.cursor.next ?? undefined
+        if (cursor && scanned.has(cursor)) throw new Error("Session history cursor repeated")
+        if (cursor) scanned.add(cursor)
+      } while (cursor)
+      return false
+    }
+    do {
+      const page = await client.session.messages({ sessionID, limit: 50, before: cursor }, { ...request, throwOnError: true })
+      if (!page.data) throw new Error("Session history unavailable")
+      if (page.data.some(({ info }) => info.role === "user")) return true
+      cursor = page.response.headers.get("x-next-cursor") ?? undefined
+      if (cursor && scanned.has(cursor)) throw new Error("Session history cursor repeated")
+      if (cursor) scanned.add(cursor)
+    } while (cursor)
+    return false
+  }
+  const feedback = {
+    begin(sessionID: string, messageID: string) {
+      forget(sessionID)
+      setData("session_feedback", sessionID, undefined)
+      const check = async (quiet = false) => {
+        if (watched.get(sessionID) !== turn || turn.checking || turn.settling) return
+        turn.checking = true
+        clearTimeout(turn.timer)
+        if (!quiet && Date.now() - turn.lastProgressAt >= 30_000) setData("session_feedback", sessionID, {
+          kind: "waiting",
+          messageID,
+          message: "Still waiting for a reply. The provider may be slow or retrying. You can stop this request or wait.",
+        })
+        try {
+          const request = { signal: AbortSignal.timeout(5_000) }
+          const status = (await options?.protocol) === "v2" && sessionApi
+            ? await sessionApi.active(request)
+            : (await client.session.status({}, { ...request, throwOnError: true })).data
+          if (!status || typeof status !== "object" || Array.isArray(status)) return
+          const current = status[sessionID]
+          const active = current !== undefined && current.type !== "idle"
+          if (active || watched.get(sessionID) !== turn) return
+          await sync(sessionID, { force: true })
+          if (watched.get(sessionID) !== turn) return
+          const optimisticTurn = optimistic.get(sessionID)?.get(messageID)
+          if (!turn.legacyError && optimisticTurn && !optimisticTurn.confirmedMessage) return
+          if (!turn.legacyError && !data.message[sessionID]?.some((item) => item.id === messageID && item.role === "user")) return
+          setData("session_status", sessionID, { type: "idle" })
+          finish(sessionID, turn)
+        } catch {
+          // A transient connection failure is not evidence that the provider stopped.
+        } finally {
+          turn.checking = false
+          if (watched.get(sessionID) === turn && !turn.settling) turn.timer = setTimeout(check, 30_000)
+        }
+      }
+      const turn: WatchedTurn = { messageID, timer: setTimeout(check, 30_000), settling: false, lastProgressAt: Date.now(), check }
+      watched.set(sessionID, turn)
+    },
+    fail(sessionID: string, error: unknown, messageID?: string) {
+      const pending = watched.get(sessionID)
+      if (messageID && pending?.messageID !== messageID) return
+      forget(sessionID)
+      setData("session_feedback", sessionID, {
+        kind: "error",
+        messageID: messageID ?? pending?.messageID,
+        message: providerFailure(error),
+      })
+    },
+    cancel(sessionID: string, messageID?: string) {
+      if (messageID && watched.get(sessionID)?.messageID !== messageID) return
+      forget(sessionID)
+      if (data.session_feedback[sessionID]?.kind === "waiting") setData("session_feedback", sessionID, undefined)
+    },
+  }
+
+  const markProgress = (sessionID: string) => {
+    const turn = watched.get(sessionID)
+    if (!turn) return
+    turn.lastProgressAt = Date.now()
+    if (data.session_feedback[sessionID]?.kind === "waiting") setData("session_feedback", sessionID, undefined)
+  }
+
+  const turnReplies = (sessionID: string, messageID: string) =>
+    (data.message[sessionID] ?? []).filter((item) => item.role === "assistant" && item.parentID === messageID)
+
+  const hasVisibleReply = (replies: readonly Message[]) =>
+    replies.some((reply) =>
+      data.part[reply.id]?.some((part) => part.type === "text" && typeof part.text === "string" &&
+        !!part.text.trim() && !part.synthetic && !part.ignored || part.type === "tool" && part.state.status === "completed"),
+    )
+
+  const finish = (sessionID: string, turn: WatchedTurn) => {
+    if (watched.get(sessionID) !== turn) return
+    const source = data.session_message[sessionID] ?? []
+    const inputIndex = source.findIndex((message) => message.id === turn.messageID && message.type === "user")
+    const terminal = inputIndex < 0 ? undefined : source.slice(inputIndex + 1).find((message) =>
+      message.type === "idle" || message.type === "user",
+    )
+    if (terminal?.type === "idle" && terminal.outcome === "failed") {
+      feedback.fail(sessionID, terminal.error, turn.messageID)
+      return
+    }
+    if (terminal?.type === "idle" && terminal.outcome === "interrupted") {
+      feedback.cancel(sessionID, turn.messageID)
+      return
+    }
+    const optimisticTurn = optimistic.get(sessionID)?.get(turn.messageID)
+    const messages = data.message[sessionID] ?? []
+    const replies = turnReplies(sessionID, turn.messageID)
+    const error = replies.findLast((item) => item.role === "assistant" && item.error)
+    if (error?.role === "assistant" && error.error && error.error.name !== "MessageAbortedError") {
+      feedback.fail(sessionID, error.error, turn.messageID)
+      return
+    }
+    const visible = hasVisibleReply(replies)
+    if (!visible && turn.legacyError && !error) {
+      feedback.fail(sessionID, turn.legacyError.error, turn.messageID)
+      return
+    }
+    feedback.cancel(sessionID, turn.messageID)
+    if (visible || error) return
+    const accepted = inputIndex >= 0 || (
+      messages.some((item) => item.id === turn.messageID && item.role === "user") &&
+      (!optimisticTurn || optimisticTurn.confirmedMessage)
+    )
+    // Native success is tied to this turn when its assistant step is present.
+    // The legacy optimistic overlay may remain until file/agent parts match, even after the step completed.
+    const completedReply = turn.succeeded && replies.some((reply) => typeof reply.time.completed === "number")
+    if (!accepted && !completedReply) return
+    setData("session_feedback", sessionID, {
+      kind: "empty",
+      messageID: turn.messageID,
+      message: "This model finished without sending a visible reply. Try again or choose another model.",
+    })
+  }
+
+  const settle = (sessionID: string, succeeded = false) => {
+    const turn = watched.get(sessionID)
+    if (!turn) return
+    if (succeeded) turn.succeeded = true
+    if (turn.settling) return
+    turn.settling = true
+    clearTimeout(turn.timer)
+    // The event stream has already provided the visible reply. Do not replace
+    // it with an eventually consistent history read on a successful completion.
+    if (hasVisibleReply(turnReplies(sessionID, turn.messageID))) {
+      finish(sessionID, turn)
+      return
+    }
+    // Read the saved turn in case the last reply part was lost on reconnect.
+    void sync(sessionID, { force: true }).then(
+      () => finish(sessionID, turn),
+      () => {
+        if (watched.get(sessionID) !== turn) return
+        turn.settling = false
+        setData("session_feedback", sessionID, {
+          kind: "waiting",
+          messageID: turn.messageID,
+          message: "The run ended, but its reply could not be loaded. Vampcode will check again.",
+        })
+        turn.timer = setTimeout(() => turn.check(true), 30_000)
+      },
+    )
   }
 
   const prefetch = async (sessionID: string, limit: number) => {
@@ -936,6 +1136,7 @@ export function createServerSession(
   const applyV2 = (event: OpenCodeEvent) => {
     if (!("data" in event) || !("sessionID" in event.data) || typeof event.data.sessionID !== "string") return
     const sessionID = event.data.sessionID
+    if (/^session\.(text|reasoning|tool)\./.test(event.type)) markProgress(sessionID)
     const reduction = v2.reduce(data.session_message[sessionID] ?? [], event)
     if (reduction) {
       projectV2(reduction)
@@ -967,6 +1168,9 @@ export function createServerSession(
       event.type === "session.execution.interrupted"
     )
       setData("session_status", sessionID, { type: "idle" })
+    if (event.type === "session.execution.failed") feedback.fail(sessionID, event.data.error)
+    if (event.type === "session.execution.succeeded") settle(sessionID, true)
+    if (event.type === "session.execution.interrupted") feedback.cancel(sessionID)
     if (event.type === "session.retry.scheduled")
       setData("session_status", sessionID, {
         type: "retry",
@@ -986,6 +1190,7 @@ export function createServerSession(
   const apply = (event: { type: string; properties?: unknown }) => {
     const eventID = eventSessionID(event)
     if (eventID) {
+      if (event.type === "message.part.updated" || event.type === "message.part.delta") markProgress(eventID)
       touch(eventID)
       if (
         !data.info[eventID] &&
@@ -1022,9 +1227,34 @@ export function createServerSession(
         setData("todo", props.sessionID, reconcile(props.todos, { key: "id" }))
         return
       }
+      case "session.error": {
+        if (!eventID) return
+        const error = (event.properties as { error?: unknown }).error
+        if (error && typeof error === "object" && "name" in error && error.name === "MessageAbortedError") {
+          feedback.cancel(eventID)
+        } else {
+          // Legacy errors can be recoverable, for example during an automatic compaction.
+          // Wait for authoritative idle or reconcile active state before unlocking the turn.
+          const turn = watched.get(eventID)
+          if (turn) {
+            turn.legacyError = { error }
+            void turn.check(true)
+          } else if (!data.session_working(eventID)) {
+            feedback.fail(eventID, error)
+          }
+        }
+        return
+      }
+      case "session.idle": {
+        if (!eventID) return
+        setData("session_status", eventID, { type: "idle" })
+        settle(eventID)
+        return
+      }
       case "session.status": {
         const props = event.properties as { sessionID: string; status: SessionStatus }
         setData("session_status", props.sessionID, reconcile(props.status))
+        if (props.status.type === "idle") settle(props.sessionID)
         return
       }
       case "message.updated": {
@@ -1419,6 +1649,8 @@ export function createServerSession(
       if (!count || count === 1) pinned.delete(sessionID)
       if (count && count > 1) pinned.set(sessionID, count - 1)
     },
+    feedback,
+    hasUserTurn,
     apply,
     applyV2,
   }

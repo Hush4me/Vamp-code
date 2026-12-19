@@ -18,6 +18,20 @@ export function DesktopFirstLaunchOnboarding(props: { initialUrl: string; onLoad
       const existingInstall = await window.api.isOldLayoutEligible()
       settings.general.setOldLayoutEligible(existingInstall)
       settings.general.initializeAgentVisibility(existingInstall)
+      // Existing conversations stay in the tab strip. Reuse a restored draft as-is.
+      const path = props.initialUrl.split(/[?#]/, 1)[0]
+      const sessionID = path.match(/^\/(?:server\/)?[^/]+\/session\/([^/]+)$/)?.[1]
+      if (settings.general.newLayoutDesigns() && (sessionID || (path === "/" && tabs.store.length))) {
+        const previous = tabs.store.find(tab => tab.type === "session" && tab.sessionId === sessionID)
+        const key = previous?.server ?? server.key
+        const projects = server.projects.forServer(key)
+        const last = projects.last()
+        const project = projects.list().find(item => item.worktree === last) ?? projects.list()[0]
+        if (project) {
+          await tabs.newDraft({ server: key, directory: project.worktree })
+          return
+        }
+      }
       if (!server.isLocal()) return
 
       const pending = await window.api.isFirstLaunchOnboardingPending()

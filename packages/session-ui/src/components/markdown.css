@@ -383,3 +383,15 @@ body:not([data-new-layout]) [data-component="markdown"] {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* Retain quote structure without covering the Vampcode chat backdrop. */
+:root[data-theme="vampcode"] [data-slot="session-turn-assistant-content"] [data-component="markdown"] blockquote {
+  background: transparent;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 34%, transparent);
+  color: var(--v2-text-text-base, var(--text-strong));
+
+  /* Override Shiki's inline fill only for fenced snippets inside quotes. */
+  pre {
+    background: transparent !important;
+  }
+}

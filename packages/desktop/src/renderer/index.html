@@ -13,6 +13,7 @@
       #arrival { position:fixed; inset:0; z-index:2147483647; display:grid; place-content:center; justify-items:center; gap:20px; background:radial-gradient(ellipse at 50% 95%,#510c1e,transparent 63%),#0b090d; color:white; font:14px "Segoe UI",sans-serif }
       #arrival svg { position:absolute; inset:0; margin:auto; width:min(118vw,124vh); aspect-ratio:1; fill:#f42042; stroke:#ff7188; stroke-width:.35; stroke-dasharray:1 }
       #arrival path { animation:fang-in 1.15s ease-out both; transform-origin:center }
+      #arrival.flying path { stroke: none }
       #arrival {overflow:hidden; background:none}
       #arrival:before {content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 52%,#5b071d,#11070d 58%,#050407);transition:opacity .7s}
       #arrival.flying:before {opacity:0}

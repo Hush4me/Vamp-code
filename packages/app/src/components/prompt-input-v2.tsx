@@ -585,7 +585,7 @@ function PromptInputV2ModelControl(props: {
           </div>
           <details ref={options} onToggle={()=>{if(options.open) effort.scrollTop=options.offsetTop}}>
             <summary>Auto · Customize AGENTS.md</summary>
-            <p>Auto sends this full text with each regular chat message in this project. Save a local copy here. Leave secrets out.</p>
+            <p>Auto adds these instructions to the first message in each new chat. Leave secrets out.</p>
             <input ref={file} type="file" hidden accept=".md,.markdown,.txt" onChange={importGuide}/>
             <button type="button" onClick={()=>file.click()}>Import AGENTS.md</button>
             <button type="button" onClick={()=>{edit(workflow);report("Save to restore the default.")}}>Use default</button>

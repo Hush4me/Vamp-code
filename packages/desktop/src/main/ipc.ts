@@ -48,6 +48,7 @@ type Deps = {
   resolveAppPath: (appName: string) => Promise<string | null>
   updater: UpdaterController
   showUpdater: () => Promise<void> | void
+  showEngineUpdater?: () => Promise<void> | void
   setBackgroundColor: (color: string) => void
   exportDebugLogs: () => Promise<string>
   recordFatalRendererError: (error: FatalRendererError) => Promise<void> | void
@@ -297,8 +298,12 @@ export function registerIpcHandlers(deps: Deps) {
     setTitlebar(win, theme)
   })
   ipcMain.handle("run-desktop-menu-action", (event: IpcMainInvokeEvent, action: DesktopMenuAction) => {
-    runDesktopMenuAction(BrowserWindow.fromWebContents(event.sender), action, {
+    const window = BrowserWindow.fromWebContents(event.sender)
+    if (action === "app.checkEngineUpdate" &&
+        (!window || window.isDestroyed() || event.sender !== window.webContents || event.senderFrame !== event.sender.mainFrame)) return
+    runDesktopMenuAction(window, action, {
       checkForUpdates: () => void deps.showUpdater(),
+      checkEngineUpdate: () => void deps.showEngineUpdater?.(),
       relaunch: deps.relaunch,
     })
   })

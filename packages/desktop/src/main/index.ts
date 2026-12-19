@@ -6,7 +6,7 @@ import { homedir, tmpdir } from "node:os"
 import { join } from "node:path"
 import { getCACertificates, setDefaultCACertificates } from "node:tls"
 import type { Event } from "electron"
-import { app, BrowserWindow } from "electron"
+import { app, BrowserWindow, dialog } from "electron"
 
 import { Deferred, Effect, Fiber } from "effect"
 import contextMenu from "electron-context-menu"
@@ -46,7 +46,11 @@ import { createWslServersController } from "./wsl/servers"
 import { registerWslIpcHandlers } from "./wsl/ipc"
 import { spawnWslSidecar } from "./wsl/sidecar"
 import { cleanupStoreFiles } from "./store-cleanup"
+import { startEngineWithFallback } from "./vampcode-engine-activation"
 import { startBackgroundCli } from "./background-cli"
+import { stageReviewedEngine } from "./vampcode-engine-cache"
+import { BUNDLED_ENGINE_VERSION } from "./vampcode-release"
+import { createEngineUpdateChecker } from "./vampcode-update-check"
 import { setNativeTranslations } from "./native-translations"
 
 const APP_NAMES: Record<string, string> = {
@@ -60,7 +64,8 @@ const APP_IDS: Record<string, string> = {
   prod: "io.vampcode.desktop",
 }
 const TEST_ONBOARDING = process.env.OPENCODE_TEST_ONBOARDING === "1"
-const SIDECAR_VERSION = process.env.OPENCODE_SIDECAR_V2 === "1" ? "v2" : "v1"
+const ENGINE_PREVIEW = import.meta.env.VAMPCODE_ENGINE_PREVIEW === true
+const SIDECAR_VERSION = ENGINE_PREVIEW || process.env.OPENCODE_SIDECAR_V2 === "1" ? "v2" : "v1"
 const jsCallStackFeature = "DocumentPolicyIncludeJSCallStacksInCrashReports"
 
 let logger: ReturnType<typeof initLogging>
@@ -121,7 +126,7 @@ const main = Effect.gen(function* () {
 
   process.env.OPENCODE_DISABLE_EMBEDDED_WEB_UI = "true"
 
-  const appId = app.isPackaged ? APP_IDS[CHANNEL] : APP_IDS.dev
+  const appId = ENGINE_PREVIEW ? "io.vampcode.desktop.preview" : app.isPackaged ? APP_IDS[CHANNEL] : APP_IDS.dev
   const onboardingTestRoot = ((): string | undefined => {
     if (!TEST_ONBOARDING) return
 
@@ -137,7 +142,7 @@ const main = Effect.gen(function* () {
     process.env.XDG_STATE_HOME = join(root, "state")
     return root
   })()
-  app.setName(app.isPackaged ? APP_NAMES[CHANNEL] : APP_NAMES.dev)
+  app.setName(ENGINE_PREVIEW ? "Vampcode Preview" : app.isPackaged ? APP_NAMES[CHANNEL] : APP_NAMES.dev)
   app.setAppUserModelId(appId)
   app.setPath(
     "userData",
@@ -201,6 +206,16 @@ const main = Effect.gen(function* () {
     return
   }
 
+  if (ENGINE_PREVIEW && !TEST_ONBOARDING) {
+    const profile = app.getPath("userData")
+    process.env.XDG_CONFIG_HOME = join(profile, "config")
+    process.env.XDG_DATA_HOME = join(profile, "data")
+    process.env.XDG_CACHE_HOME = join(profile, "cache")
+    process.env.XDG_STATE_HOME = join(profile, "state")
+    delete process.env.OPENCODE_CONFIG_DIR
+    delete process.env.OPENCODE_CONFIG
+    delete process.env.OPENCODE_DB
+  }
   const shellEnv = preferAppEnv(app.getPath("userData"))
 
   app.on("second-instance", (_event: Event, argv: string[]) => {
@@ -303,6 +318,43 @@ const main = Effect.gen(function* () {
     checkForUpdates: () => void showUpdater(),
     relaunch,
   }
+  const engineUpdatesEnabled = ENGINE_PREVIEW && app.isPackaged && process.platform === "win32" && process.arch === "x64"
+  let currentEngineVersion = BUNDLED_ENGINE_VERSION
+  const engineCache = join(app.getPath("userData"), "engine-cache")
+  const engineUpdates = createEngineUpdateChecker({
+    current: () => currentEngineVersion,
+    stage: (release) => stageReviewedEngine(engineCache, release),
+  })
+  let updateDialog: Promise<void> | undefined
+  const displayEngineStatus = async () => {
+    if (!engineUpdatesEnabled) return
+    const result = await engineUpdates.check()
+    const message = result.kind === "current" ? "Your OpenCode engine is up to date"
+      : result.kind === "waiting" ? "A newer OpenCode release is awaiting Vampcode compatibility checks"
+      : result.kind === "staged" ? "An OpenCode engine update is ready for your next launch"
+      : "Couldn’t check for OpenCode updates"
+    const detail = "Current engine: " + result.current + ("latest" in result ? "\nLatest stable: " + result.latest : "")
+    const opts = { title: "OpenCode engine updates", message, detail, type: "info" as const }
+    const window = getLastFocusedWindow()
+    if (window) await dialog.showMessageBox(window, opts)
+    else await dialog.showMessageBox(opts)
+  }
+  const showEngineUpdater = () => {
+    if (updateDialog) return updateDialog
+    updateDialog = displayEngineStatus().catch(() => {}).finally(() => { updateDialog = undefined })
+    return updateDialog
+  }
+  if (engineUpdatesEnabled && !TEST_ONBOARDING) {
+    const check = () => void engineUpdates.check()
+    const first = setTimeout(check, 30_000 + Math.random() * 30_000)
+    const recurring = setInterval(check, 12 * 60 * 60 * 1000)
+    first.unref()
+    recurring.unref()
+    app.once("will-quit", () => {
+      clearTimeout(first)
+      clearInterval(recurring)
+    })
+  }
   registerIpcHandlers({
     killSidecar: () => killSidecar(),
     relaunch,
@@ -327,6 +379,7 @@ const main = Effect.gen(function* () {
     resolveAppPath: async (appName) => resolveAppPath(appName),
     updater,
     showUpdater,
+    showEngineUpdater,
     setBackgroundColor: (color) => setBackgroundColor(color),
     exportDebugLogs: () => exportDebugLogs(),
     recordFatalRendererError: (error) => writeLog("renderer", "fatal renderer error", { ...error }, "error"),
@@ -355,7 +408,13 @@ const main = Effect.gen(function* () {
 
     if (SIDECAR_VERSION === "v2") {
       logger.log("spawning v2 sidecar")
-      const sidecar = yield* Effect.promise(() => startBackgroundCli(logger, shellEnv?.XDG_STATE_HOME))
+      const sidecar = yield* Effect.promise(async () => {
+        if (!ENGINE_PREVIEW) return startBackgroundCli(logger, shellEnv?.XDG_STATE_HOME)
+        const preview = await startEngineWithFallback(engineUpdatesEnabled && !TEST_ONBOARDING ? engineCache : undefined)
+        currentEngineVersion = preview.version
+        server = { stop: preview.stop }
+        return preview
+      })
       yield* Deferred.succeed(serverReady, {
         url: sidecar.url,
         username: sidecar.username,

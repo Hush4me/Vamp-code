@@ -5,17 +5,27 @@ SetCompressor /SOLID zlib
 !include "MUI2.nsh"
 !include "x64.nsh"
 
-!define APPID "io.vampcode.desktop"
+!define APPID "io.vampcode.desktop.preview"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPID}"
-!define HOME "$LOCALAPPDATA\Programs\Vampcode"
+!ifdef SETUP_QA
+  !define HOME "$TEMP\Vampcode Setup UI QA"
+!else
+  !define HOME "$LOCALAPPDATA\Programs\Vampcode Preview"
+!endif
 !if ! /FileExists "${PAYLOAD}\Vampcode.exe"
   !error "PAYLOAD must contain Vampcode.exe"
 !endif
 
-Name "Vampcode"
+!ifdef SETUP_QA
+  Name "Vampcode Setup UI QA"
+  Caption "Vampcode Setup UI QA"
+!else
+  Name "Vampcode Preview"
+  Caption "Vampcode Preview Setup"
+!endif
 OutFile "${OUTPUT}"
 InstallDir "${HOME}"
-BrandingText "Vampcode  1.3.0"
+BrandingText " "
 VIProductVersion "1.3.0.0"
 VIAddVersionKey "ProductName" "Vampcode"
 VIAddVersionKey "FileDescription" "Vampcode for Windows Setup"
@@ -31,24 +41,21 @@ InstallColors F8F7F7 0D0D10
 !define MUI_UNWELCOMEFINISHPAGE_BITMAP "art\sidebar.bmp"
 !define MUI_BGCOLOR "0D0D10"
 !define MUI_TEXTCOLOR "F8F7F7"
-!define MUI_WELCOMEPAGE_TITLE "Install Vampcode"
-!define MUI_WELCOMEPAGE_TEXT "Setup installs Vampcode for your Windows account and adds it to the Start menu.$\r$\n$\r$\nClose Vampcode before you continue. Your projects and settings stay where they are."
-!define MUI_WELCOMEPAGE_TITLE_3LINES
-!insertmacro MUI_PAGE_WELCOME
+!ifndef MOTION
+  !error "MOTION must point to the generated installer BMP frames"
+!endif
+!define MUI_INSTFILESPAGE_COLORS "F8F7F7 100E13"
+Page custom VcWelcome VcStopMotion
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW VcProgress
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_TITLE "Vampcode is ready"
-!define MUI_FINISHPAGE_TEXT "Open a project folder in Vampcode to start a session."
-!define MUI_FINISHPAGE_RUN "$INSTDIR\app\Vampcode.exe"
-!define MUI_FINISHPAGE_SHOWREADME
-!define MUI_FINISHPAGE_SHOWREADME_TEXT "Create a desktop shortcut"
-!define MUI_FINISHPAGE_SHOWREADME_FUNCTION DesktopShortcut
-!define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
-!insertmacro MUI_PAGE_FINISH
+Page custom VcFinish VcFinishLeave
 !define MUI_UNCONFIRMPAGE_TEXT_TOP "This removes Vampcode and its shortcuts. Your projects, sessions and settings will stay on this computer."
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_UNPAGE_FINISH
+!define MUI_CUSTOMFUNCTION_GUIINIT VcGuiInit
 !insertmacro MUI_LANGUAGE "English"
+!include "installer-ui.nsh"
 
 Function .onInit
   ${IfNot} ${RunningX64}
@@ -57,22 +64,34 @@ Function .onInit
   ${EndIf}
   StrCpy $INSTDIR "${HOME}"
   SetRegView 64
+  InitPluginsDir
+  SetOutPath "$PLUGINSDIR\motion"
+  File "${MOTION}\frame*.bmp"
+  SetOutPath "$TEMP"
 FunctionEnd
 
 Function DesktopShortcut
   ClearErrors
-  CreateShortcut "$DESKTOP\Vampcode.lnk" "$INSTDIR\app\Vampcode.exe"
+  CreateShortcut "$DESKTOP\Vampcode Preview.lnk" "$INSTDIR\app\Vampcode.exe"
   ${IfNot} ${Errors}
     WriteRegDWORD HKCU "${KEY}" "DesktopShortcut" 1
   ${EndIf}
 FunctionEnd
 
 Section
+  SetAutoClose true
   SetOutPath "$INSTDIR\app"
+  !ifdef SETUP_QA
+    Sleep 900
+  !endif
   File /r "${PAYLOAD}\*"
+  !ifdef SETUP_QA
+    Sleep 1200
+  !endif
+  !ifndef SETUP_QA
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$SMPROGRAMS\Vampcode.lnk" "$INSTDIR\app\Vampcode.exe"
-  WriteRegStr HKCU "${KEY}" "DisplayName" "Vampcode"
+  CreateShortcut "$SMPROGRAMS\Vampcode Preview.lnk" "$INSTDIR\app\Vampcode.exe"
+  WriteRegStr HKCU "${KEY}" "DisplayName" "Vampcode Preview"
   WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.3.0"
   WriteRegStr HKCU "${KEY}" "Publisher" "Vampcode"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\app\Vampcode.exe"
@@ -81,6 +100,7 @@ Section
   WriteRegStr HKCU "${KEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
   WriteRegDWORD HKCU "${KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
+  !endif
 SectionEnd
 
 Section "Uninstall"
@@ -100,10 +120,10 @@ Section "Uninstall"
   !include "${LIST}"
   !delfile "${LIST}"
   RMDir "$INSTDIR\app"
-  Delete "$SMPROGRAMS\Vampcode.lnk"
+  Delete "$SMPROGRAMS\Vampcode Preview.lnk"
   ReadRegDWORD $0 HKCU "${KEY}" "DesktopShortcut"
   ${If} $0 == 1
-    Delete "$DESKTOP\Vampcode.lnk"
+    Delete "$DESKTOP\Vampcode Preview.lnk"
   ${EndIf}
   DeleteRegKey HKCU "${KEY}"
   Delete "$INSTDIR\Uninstall.exe"

@@ -1,0 +1,219 @@
+.vamp-reply-status {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  margin: 0.4rem 0 0;
+  color: var(--text-strong);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.vamp-thinking-tree {
+  --vamp-branch: var(--border-base);
+  --vamp-step: color-mix(in srgb, var(--text-base) 8%, transparent);
+  --vamp-run: var(--text-strong);
+  margin-block: 0 0.25rem;
+  color: var(--text-base);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+:root[data-theme^="vampcode"][data-color-scheme="dark"] .vamp-thinking-tree {
+  --vamp-branch: color-mix(in srgb, #e6a9b9 38%, transparent);
+  --vamp-step: #e6a9b916;
+  --vamp-run: var(--text-interactive-base);
+}
+
+.vamp-thinking-summary {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-inline: 0.25rem 0.4rem;
+  color: var(--text-base);
+  font-weight: 550;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.vamp-thinking-summary::-webkit-details-marker { display: none; }
+
+.vamp-thinking-summary:hover,
+.vamp-thinking-tree[open] > .vamp-thinking-summary {
+  color: var(--text-strong);
+}
+
+.vamp-thinking-summary:focus-visible {
+  border-radius: 0.3rem;
+  outline: 2px solid var(--vamp-run);
+  outline-offset: -2px;
+}
+
+.vamp-reply-sigil {
+  position: relative;
+  flex: none;
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.vamp-thinking-tree[data-state="running"] .vamp-reply-sigil {
+  color: var(--vamp-run);
+}
+
+.vamp-thinking-tree[data-state="running"] .vamp-reply-sigil::after {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+}
+
+.vamp-thinking-chevron {
+  flex: none;
+  opacity: 0.7;
+  transform: rotate(-90deg);
+}
+
+.vamp-thinking-tree[open] > .vamp-thinking-summary .vamp-thinking-chevron {
+  transform: rotate(0);
+}
+
+.vamp-thinking-branches {
+  margin-inline-start: 0.5rem;
+  padding-block-end: 0.35rem;
+}
+
+.vamp-thinking-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vamp-thinking-node {
+  position: relative;
+  min-width: 0;
+  padding-inline-start: 0.95rem;
+  padding-block: 0.16rem 0.32rem;
+}
+
+/* The static rail links chronological steps without repainting on motion frames. */
+.vamp-thinking-node::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-inline-start: 1px solid var(--vamp-branch);
+  content: "";
+}
+
+.vamp-thinking-node:last-child::before { inset-block-end: auto; height: 0.95rem; }
+
+.vamp-thinking-node::after {
+  position: absolute;
+  inset-block-start: 0.95rem;
+  inset-inline-start: 0;
+  inline-size: 0.72rem;
+  border-block-start: 1px solid var(--vamp-branch);
+  content: "";
+}
+
+.vamp-thinking-bubble {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  width: fit-content;
+  max-width: 100%;
+  gap: 0.14rem 0.45rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 0.4rem;
+  color: var(--text-strong);
+  padding-inline-start: 0.25rem;
+}
+.vamp-thinking-bubble::before {
+  content: "";
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--vamp-branch);
+}
+.vamp-thinking-node[data-state="running"] .vamp-thinking-bubble::before {
+  background: var(--vamp-run);
+  box-shadow: 0 0 7px currentColor;
+}
+.vamp-thinking-node[data-state="error"] .vamp-thinking-bubble::before {
+  background: #ef445b;
+}
+.vamp-thinking-node[data-state="completed"] .vamp-thinking-state {
+  font-size: 11px;
+  color: var(--text-weak);
+}
+
+.vamp-thinking-state {
+  color: var(--text-base);
+  font-variant-numeric: tabular-nums;
+}
+
+.vamp-thinking-node[data-state="running"] .vamp-thinking-state {
+  color: var(--vamp-run);
+}
+
+.vamp-thinking-detail,
+.vamp-thinking-note {
+  margin: 0.25rem 0 0;
+  color: var(--text-base);
+}
+
+.vamp-thinking-detail {
+  max-width: 63ch;
+  padding-inline-start: 0.5rem;
+  white-space: pre-wrap;
+}
+
+.vamp-thinking-note {
+  padding-inline-start: 0.95rem;
+}
+
+.vamp-thinking-note-after {
+  margin-block-start: 0.1rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vamp-thinking-chevron {
+    transition: transform 140ms ease-out;
+  }
+
+  .vamp-thinking-tree[data-state="running"] .vamp-reply-sigil::after {
+    animation: vamp-reply-eclipse 1.4s ease-in-out infinite;
+  }
+
+  .vamp-thinking-branches,
+  .vamp-thinking-node-new > .vamp-thinking-bubble {
+    animation: vamp-thinking-branch-in 150ms ease-out both;
+  }
+
+  .vamp-reply-text {
+    animation: vamp-reply-arrive 180ms ease-out both;
+  }
+}
+
+@keyframes vamp-thinking-branch-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes vamp-reply-eclipse {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-40%); }
+}
+
+@keyframes vamp-reply-arrive {
+  from { opacity: 0.82; }
+  to { opacity: 1; }
+}

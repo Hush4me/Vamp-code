@@ -1,4 +1,4 @@
-import { createSignal, For, onMount, onCleanup, createEffect, Show, type ComponentProps } from "solid-js"
+import { For, onMount, onCleanup, type ComponentProps } from "solid-js"
 
 const fang = "M12 22L49 32L64 74L79 32L116 22L94 82L94 53L64 111L34 53L34 82Z"
 
@@ -9,41 +9,82 @@ function ridge(depth: number) {
     const peaks = Math.abs(2 * x - 1) ** 2
     const detail = Math.sin(t * 4) * 12 + Math.sin(t * 11) * 5 + Math.sin(t * 41) * 3
     const y = 622 + depth * 40 - peaks * (238 - depth * 25) + Math.sin(t) * 34 + detail
-    return [i * 3, Math.round(y)].join(",")
+    const point = [i * 3, Math.round(y)].join(",")
+    if (depth < 2 || i % 3 || peaks < 0.12) return point
+    const height = Math.round((12 + 28 * peaks) * (1 + 0.46 * Math.sin(i * 37 + depth)))
+    return point + "l-5,1 4,-8 -2,1 3,-8 -2,1 3,-" + height + " 3," + height + " -2,-1 3,8 -2,-1 4,8 -5,-1 L" + point
   })
   return "M0 800 L" + points.join(" ") + " L1440 800Z"
 }
 
-const mountains = ["#631226", "#420b1c", "#270b15", "#140911", "#09080b"].map((fill,i) => ({fill, d:ridge(i)}))
+const mountains = ["#581429", "#350d20", "#1e0a18", "#100911", "#070609"].map((fill,i) => ({fill, d:ridge(i)}))
 
-const [paused, pause] = createSignal(true)
-export function Nightfall(props: {controls?: boolean}) {
+export function Nightfall() {
   let sky!: HTMLCanvasElement
-  let elapsed = 0
   onMount(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)")
-    const sync = () => {
-      const pref = localStorage.getItem("vampcode.motion")
-      pause(pref ? pref === "off" : media.matches)
-    }
-    sync()
-    media.addEventListener("change", sync)
-    onCleanup(() => media.removeEventListener("change",sync))
-  })
-  createEffect(() => {
-    const stop = paused()
     const ctx = sky.getContext("2d")
     if (!ctx) return
-    let frame = 0, previous = 0
+    const motion = matchMedia("(prefers-reduced-motion: reduce)")
+    let frame = 0
+    let previous = 0
+    let elapsed = 0
+    let w = 0
+    let h = 0
     const draw = (now: number) => {
-      if (!stop) frame = requestAnimationFrame(draw)
-      if (previous && now - previous < 30) return
-      elapsed += previous ? Math.min(now - previous, 75) / 1000 : 0
+      if (document.hidden || !w || !h) {
+        frame = 0
+        return
+      }
+      frame = requestAnimationFrame(draw)
+      if (previous && now - previous < (motion.matches ? 65 : 30)) return
+      elapsed += previous ? Math.min(now - previous, 100) / (motion.matches ? 4000 : 1000) : 0
       previous = now
-      const w = sky.clientWidth, h = sky.clientHeight
-      if (!w || !h) return
-      if (sky.width !== w || sky.height !== h) { sky.width=w; sky.height=h }
       ctx.clearRect(0,0,w,h)
+      const theme = document.documentElement.dataset.theme
+      if (theme === "vampcode-rain") {
+        ctx.strokeStyle = "#a6e2ff"
+        for (let i = 0; i < 230; i++) {
+          const t = (elapsed * (0.54 + i % 5 * 0.12) + i * 0.617) % 1
+          const x = ((i * 0.75488 + 1 - t * 0.1) % 1) * w
+          const y = t * (h + 36) - 18
+          ctx.globalAlpha = (0.09 + i % 6 * 0.038) * (Math.abs(x/w - 0.5) < 0.25 ? 0.34 : 1)
+          ctx.beginPath()
+          ctx.moveTo(x, y)
+          ctx.lineTo(x - 2, y + 9 + i % 14)
+          ctx.stroke()
+        }
+        return
+      }
+      if (theme === "vampcode-aurora" || theme === "vampcode-eclipse") {
+        const snow = theme === "vampcode-aurora"
+        ctx.fillStyle = snow ? "#dbfff4" : "#f3ddff"
+        for (let i = 0; i < 145; i++) {
+          const t = (elapsed * (0.034 + i % 7 * 0.009) + i * 0.61803) % 1
+          const x = w * ((i * 0.38197) % 1) + 30 * Math.sin(t * 7 + i)
+          const y = snow ? h * t : h * (0.46 + 0.39 * Math.sin(i * 19 + elapsed * 0.12))
+          ctx.globalAlpha = (0.52 + 0.35 * Math.cos(elapsed * 2 + i)) * (Math.abs(x/w - 0.5) < 0.26 ? 0.32 : 1)
+          ctx.beginPath()
+          ctx.arc(x, y, 0.65 + (i % 5) * 0.38, 0, Math.PI * 2)
+          ctx.fill()
+        }
+        if (!snow && !motion.matches) {
+          const t = (elapsed % 3.6) / 1.6
+          if (t < 1) {
+            const x = w * (0.92 - 0.35 * t - (Math.floor(elapsed / 3.6) % 3) * 0.25)
+            const y = h * (0.04 + 0.29 * t)
+            const tail = ctx.createLinearGradient(x, y, x+110, y-52)
+            tail.addColorStop(0, "#fff")
+            tail.addColorStop(1, "#b988ff00")
+            ctx.globalAlpha = Math.sin(t * Math.PI)
+            ctx.strokeStyle = tail
+            ctx.beginPath()
+            ctx.moveTo(x,y)
+            ctx.lineTo(x+110,y-52)
+            ctx.stroke()
+          }
+        }
+        return
+      }
       for (let i=0; i<104; i++) {
         const t = (elapsed*(.055+i%6*.012)+i*.61803)%1
         const x = (w*((i*.38197)%1)+t*134+22*Math.sin(t*8+i))%(w+30)
@@ -55,6 +96,7 @@ export function Nightfall(props: {controls?: boolean}) {
         ctx.ellipse(x,y,1+i%3*.4,2+i%5,-2.73,0,Math.PI*2)
         ctx.fill()
       }
+      if (motion.matches) return
       for(let i=0;i<9;i++){
         const t=(elapsed*.093+i*.113)%1
         const x=w*(1.08-t*1.16)
@@ -79,34 +121,71 @@ export function Nightfall(props: {controls?: boolean}) {
         ctx.restore()
       }
     }
-    draw(performance.now())
-    onCleanup(()=>cancelAnimationFrame(frame))
+    // Stop scheduling frames while the session is hidden or has no layout.
+    const size = new ResizeObserver(() => {
+      w = sky.clientWidth
+      h = sky.clientHeight
+      if (!w || !h || document.hidden) {
+        cancelAnimationFrame(frame)
+        frame = 0
+        previous = 0
+        return
+      }
+      if (sky.width !== w) sky.width = w
+      if (sky.height !== h) sky.height = h
+      if (!frame) frame = requestAnimationFrame(draw)
+    })
+    const refresh = () => {
+      cancelAnimationFrame(frame)
+      previous = 0
+      frame = 0
+      if (w && h && !document.hidden) frame = requestAnimationFrame(draw)
+    }
+    motion.addEventListener("change", refresh)
+    window.addEventListener("pageshow", refresh)
+    document.addEventListener("visibilitychange", refresh)
+    size.observe(sky)
+    onCleanup(() => {
+      motion.removeEventListener("change", refresh)
+      window.removeEventListener("pageshow", refresh)
+      document.removeEventListener("visibilitychange", refresh)
+      size.disconnect()
+      cancelAnimationFrame(frame)
+    })
   })
-  return <>
-    <div class="nightfall" aria-hidden="true" data-paused={paused()}>
-      <div class="blood-moon" />
+  return (
+    <div class="nightfall" aria-hidden="true">
+      <div class="vc-curtain" />
+      <div class="blood-moon">
+        <svg viewBox="0 0 100 100" width="100%" height="100%">
+          <path fill="#750528" opacity=".2" d="M4 31 17 18 25 21 30 18 42 23 38 31 44 35 40 42 29 44 24 52 13 50 9 42ZM57 28 66 24 72 31 79 28 90 34 87 45 80 48 77 58 71 59 64 51 67 43 60 39ZM36 55 43 51 54 53 57 64 66 68 61 79 47 76 44 67 34 64Z"/>
+          <For each={Array.from({length: 180}, (_, i) => i + 1)}>{i =>
+            <circle cx={i * 61.81 % 100} cy={i * i * 7.19 % 100} r={0.24 + (i % 9) ** 2 / 36}
+              fill={i % 3 ? "#600625" : "#ffe0bb"} opacity={0.04 + i % 5 * 0.02} />
+          }</For>
+        </svg>
+      </div>
       <svg width="100%" height="100%" viewBox="0 0 1440 800" preserveAspectRatio="none">
         <For each={Array.from({length:130}, (_,i)=>i+1)}>{i =>
           <circle cx={(i*i*31.29)%1440} cy={(i*137.71)%640} r={i%4===0?1.15:0.65} opacity={0.19+(i%7)*0.07} fill="#ffc3ba"/>
         }</For>
+        <g fill="#310b1c">
+          <path d="M0 530 50 468 89 453 119 426 144 434 176 423 196 452 226 461 272 503 320 611H0Z"/>
+          <For each={[[86,388,14],[107,360,18],[132,327,24],[154,373,15],[172,351,16],[192,403,12]]}>
+            {([x,y,width]) => (
+              <g transform={`translate(${x} ${y})`}>
+                <path d={`M0 120V8L-2 4V0L${width/2} ${-width*2.4}L${width+2} 0V4L${width} 8V120Z`}/>
+                <path stroke="#ff805c" stroke-width="2" d="M5 12v7m0 10v4"/>
+              </g>
+            )}
+          </For>
+        </g>
         <For each={mountains}>{layer => <path {...layer}/>}</For>
       </svg>
       <div class="vamp-mist" />
       <canvas ref={sky} style={{position:"absolute",inset:"0",width:"100%",height:"100%"}} />
     </div>
-    <Show when={props.controls}>
-      <button type="button" class="night-control" title={paused() ? "Play background" : "Pause background"}
-        aria-label={paused() ? "Play background" : "Pause background"}
-        onClick={() => {
-          pause(!paused())
-          localStorage.setItem("vampcode.motion", paused() ? "off" : "on")
-        }}>
-        <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true">
-          <path d={paused() ? "M5 3L17 10L5 17Z" : "M5 4H8V16H5ZM12 4H15V16H12Z"}/>
-        </svg>
-      </button>
-    </Show>
-  </>
+  )
 }
 
 export const Mark = (props: { class?: string }) => (
@@ -129,13 +208,12 @@ export const Splash = (props: Pick<ComponentProps<"svg">, "ref" | "class">) => (
   </svg>
 )
 
-export const Logo = (props: { class?: string }) => (
-  <svg data-component="vampcode" class={props.class} viewBox="0 0 234 42" role="img" aria-label="Vampcode">
+export const Logo = (props: { class?: string; arrivalTarget?: boolean }) => (
+  <svg data-component="vampcode" class={props.class} viewBox="0 0 217 42" role="img" aria-label="Vampcode">
     <g transform="scale(.328125)">
-      <path d={fang} fill="#f42042" />
+      <path data-slot="wordmark-initial" data-arrival-target={props.arrivalTarget ? "" : undefined} d={fang} fill="#f42042" />
     </g>
-    <g fill="var(--v2-text-text-base, var(--icon-strong-base))" fill-rule="evenodd">
-      <path d="M43 10H49L54 26L59 10H65L57 32H51Z" />
+    <g transform="translate(-20 0)" fill="var(--v2-text-text-base, var(--icon-strong-base))" fill-rule="evenodd">
       <path d="M63 32L71 10H78L86 32H80L78.6 27H70.4L69 32ZM72 22H77L74.5 14Z" />
       <path d="M89 32V10H95L101 21L107 10H113V32H108V19L101 31L94 19V32Z" />
       <path d="M118 32V10H134L138 14V22L134 26H123.5V32ZM123.5 15V21H131L132.5 19.5V16.5L131 15Z" />

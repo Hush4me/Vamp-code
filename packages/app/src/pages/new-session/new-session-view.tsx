@@ -38,13 +38,14 @@ export function NewSessionView(props: {
         data-component="session-new-design"
         class="relative flex-1 min-h-0 overflow-hidden rounded-[10px] bg-v2-background-bg-deep"
       >
-        <Nightfall controls />
+        <Nightfall />
         <div class="absolute inset-x-0 top-[23%] bottom-14 flex justify-center overflow-y-auto px-6">
           <div class={NEW_SESSION_CONTENT_WIDTH}>
-            <Logo class="mx-auto block w-[min(78%,364px)]" />
-            <div class="vamp-composer mt-8 flex flex-col gap-8">
-              <SkillLibrary focus={props.input.restoreFocus} />
+            <Logo arrivalTarget class="mx-auto block w-[min(78%,364px)]" />
+            <div class="vamp-composer mt-10 flex flex-col gap-3">
               <PromptInputV2Composer controller={props.input} />
+              <div class="vc-session-tools">
+                <SkillLibrary focus={props.input.restoreFocus} />
               <Show when={props.project.empty()}>
                 <PromptProjectAddButton controller={props.project} />
               </Show>
@@ -68,6 +69,7 @@ export function NewSessionView(props: {
                   </Show>
                 </div>
               </Show>
+              </div>
             </div>
           </div>
         </div>

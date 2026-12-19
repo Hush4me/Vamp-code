@@ -17,6 +17,7 @@ export default defineConfig({
   main: {
     define: {
       "import.meta.env.OPENCODE_CHANNEL": JSON.stringify(channel),
+      "import.meta.env.VAMPCODE_ENGINE_PREVIEW": JSON.stringify(process.env.VAMPCODE_ENGINE_PREVIEW === "1"),
     },
     build: {
       rollupOptions: {

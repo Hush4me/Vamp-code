@@ -86,10 +86,104 @@ function sessionInfo(session: Session): SessionInfo {
 export function createCompatibleApi(input: CompatibleInput): CompatibleApi {
   const v1 = createV1Api(input)
   return lazyApi(
-    input.protocol.then((protocol) => (protocol === "v1" ? v1 : input.current)),
+    input.protocol.then((protocol) => (protocol === "v1" ? v1 : createV2Api(input.current))),
     input.current,
   )
 }
+
+function createV2Api(current: ServerApi): CompatibleApi {
+  const pending = new Map<string, Promise<SessionPromptOutput>>()
+  const missingEndpoint = (error: unknown) =>
+    error instanceof Error &&
+    typeof error.cause === "object" &&
+    error.cause !== null &&
+    "status" in error.cause &&
+    error.cause.status === 404
+
+  const listProjects = async () =>
+    (await current.project.list()).map((project: Project & { canonical?: string }) =>
+      project.worktree ? project : { ...project, worktree: project.canonical ?? "" },
+    )
+
+
+  return {
+    ...current,
+    project: {
+      ...current.project,
+      list: listProjects,
+      async current(value) {
+        // The bundled engine resolves project context through the location API.
+        try {
+          return (await current.location.get(value)).project
+        } catch (error) {
+          if (!missingEndpoint(error)) throw error
+          return current.project.current(value)
+        }
+      },
+      async directories(value) {
+        try {
+          return await current.project.directories(value)
+        } catch (error) {
+          if (!missingEndpoint(error)) throw error
+          const project = (await listProjects()).find((item) => item.id === value.projectID)
+          if (!project) throw error
+          return [...new Set([project.worktree, ...project.sandboxes])].filter(Boolean).map((directory) => ({ directory }))
+        }
+      },
+    },
+    question: {
+      ...current.question,
+      request: {
+        ...current.question.request,
+        async list(value) {
+          try {
+            return await current.question.request.list(value)
+          } catch (error) {
+            // New engines use forms. A missing legacy question route has no legacy requests to bootstrap.
+            if (!missingEndpoint(error)) throw error
+            return { location: await current.location.get(value), data: [] }
+          }
+        },
+      },
+    },
+    session: {
+      ...current.session,
+      async prompt(value) {
+        // A current-protocol prompt uses the session's selected agent and model, not the V1 per-turn fields.
+        const send = async () => {
+          if (!value.agent && !value.model) return current.session.prompt(value)
+          const session = await current.session.get({ sessionID: value.sessionID })
+          const changedAgent = !!value.agent && value.agent !== session.agent
+          if (value.agent && changedAgent) {
+            await current.session.switchAgent({ sessionID: value.sessionID, agent: value.agent })
+          }
+          if (
+            value.model &&
+            (changedAgent ||
+              value.model.modelID !== session.model?.id ||
+              value.model.providerID !== session.model?.providerID ||
+              value.variant !== session.model?.variant)
+          ) {
+            await current.session.switchModel({
+              sessionID: value.sessionID,
+              model: { id: value.model.modelID, providerID: value.model.providerID, variant: value.variant },
+            })
+          }
+          return current.session.prompt(value)
+        }
+        const before = pending.get(value.sessionID)
+        const result = before ? before.then(send, send) : send()
+        pending.set(value.sessionID, result)
+        try {
+          return await result
+        } finally {
+          if (pending.get(value.sessionID) === result) pending.delete(value.sessionID)
+        }
+      },
+    },
+  }
+}
+
 
 function lazyApi<T extends object>(implementation: Promise<T>, shape: T): T {
   const cache = new Map<PropertyKey, unknown>()

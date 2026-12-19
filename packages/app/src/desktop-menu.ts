@@ -4,6 +4,7 @@ export type DesktopMenuPlatform = "macos" | "windows"
 
 export type DesktopMenuAction =
   | "app.checkForUpdates"
+  | "app.checkEngineUpdate"
   | "app.relaunch"
   | "edit.undo"
   | "edit.redo"
@@ -279,6 +280,7 @@ export const DESKTOP_MENU: DesktopMenu[] = [
     id: "help",
     labelKey: "desktop.menu.help",
     items: [
+      { type: "item", labelKey: "desktop.menu.checkForUpdates", action: "app.checkEngineUpdate", platforms: ["windows"] },
       { type: "item", labelKey: "desktop.menu.documentation", href: "https://opencode.ai/docs" },
       { type: "item", labelKey: "desktop.menu.supportForum", href: "https://discord.com/invite/opencode" },
       { type: "item", labelKey: "desktop.menu.exportLogs", command: "logs.export" },

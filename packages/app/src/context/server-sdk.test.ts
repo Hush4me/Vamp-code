@@ -33,6 +33,27 @@ describe("adaptServerEvent", () => {
 })
 
 describe("coalesceServerEvents", () => {
+  test("coalesces native v2.6.4 tool fragments only within the same tool ID", () => {
+    const toolDelta = (id: string, delta: string) => ({
+      directory: "/repo",
+      payload: adaptServerEvent({
+        id: "evt_" + id,
+        created: 1,
+        type: "session.tool.input.delta",
+        data: { sessionID: "ses", assistantMessageID: "msg", id, delta },
+      } as unknown as OpenCodeEvent),
+    })
+    const result = coalesceServerEvents([
+      toolDelta("read", "first"),
+      toolDelta("read", " second"),
+      toolDelta("search", "third"),
+    ])
+    expect(result).toHaveLength(2)
+    expect(result[0]?.payload.current?.data).toMatchObject({ callID: "read", delta: "first second" })
+    expect(result[1]?.payload.current?.data).toMatchObject({ callID: "search", delta: "third" })
+  })
+
+
   const delta = (value: string, field = "text", partID = "part") => ({
     directory: "/repo",
     payload: {

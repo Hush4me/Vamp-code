@@ -22,9 +22,13 @@ export function toggle(dir: string, mode: Mode) {
   localStorage.setItem(key(dir,mode), active(dir,mode) ? "off" : "on")
   update(n => n+1)
 }
-export function guidance(dir: string) {
+export function guidance(dir: string, firstTurn: boolean, model: { providerID: string; modelID: string }) {
+  const auto = active(dir, "auto")
+  const persistent = active(dir, "persistent")
+  if (!auto && !persistent) return ""
   return [
-    active(dir,"auto") && "Project instructions (AGENTS.md)\n" + readGuide(dir),
-    active(dir,"persistent") && "Persistent mode: Work through the requested task until verified or genuinely blocked. Check assumptions, use evidence to revise failed approaches, and stop repeating unsuccessful attempts. Respect permission boundaries and report any remaining blocker.",
+    firstTurn && auto && "Project instructions (AGENTS.md)\n" + readGuide(dir),
+    persistent && "Persistent mode: Work through the requested task until verified or genuinely blocked. Check assumptions, use evidence to revise failed approaches, and stop repeating unsuccessful attempts. Respect permission boundaries and report any remaining blocker.",
+    `Vampcode selected ${JSON.stringify(model.modelID)} through ${JSON.stringify(model.providerID)} for this turn. If asked about your identity, report that selection. Do not infer the underlying model or its maker from prior replies or project files.`,
   ].filter(Boolean).join("\n\n")
 }

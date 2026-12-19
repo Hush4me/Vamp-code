@@ -11,10 +11,37 @@ export type V2SessionReduction = {
   missing?: string
 }
 
+
+// The desktop's bundled engine speaks v2.6.4; older client builds used the
+// input/promotion names and called the tool ID callID.
+export function normalizeV2SessionEvent(event: OpenCodeEvent): OpenCodeEvent {
+  if (!("data" in event) || !event.data || typeof event.data !== "object") return event
+  const type: string = event.type
+  const data = event.data as Record<string, unknown>
+  if (type === "session.inbox.enqueued" && typeof data.inboxID === "string") {
+    const item = data.item
+    if (!item || typeof item !== "object" || !("type" in item) || !("payload" in item)) return event
+    if (item.type !== "user" && item.type !== "synthetic") return event
+    if (!item.payload || typeof item.payload !== "object" || !("text" in item.payload) ||
+        typeof item.payload.text !== "string") return event
+    return {
+      ...event,
+      type: "session.input.admitted",
+      data: { ...data, inputID: data.inboxID, input: { ...item, data: item.payload } },
+    } as OpenCodeEvent
+  }
+  if (type === "session.inbox.delivered" && typeof data.inboxID === "string")
+    return { ...event, type: "session.input.promoted", data: { ...data, inputID: data.inboxID } } as OpenCodeEvent
+  if (type.startsWith("session.tool.") && typeof data.callID !== "string" && typeof data.id === "string")
+    return { ...event, data: { ...data, callID: data.id } } as OpenCodeEvent
+  return event
+}
+
 export function createV2SessionReducer() {
   const pending = new Map<string, SessionPendingMessage>()
 
-  const reduce = (source: readonly SessionMessageInfo[], event: OpenCodeEvent): V2SessionReduction | undefined => {
+  const reduce = (source: readonly SessionMessageInfo[], wire: OpenCodeEvent): V2SessionReduction | undefined => {
+    const event = normalizeV2SessionEvent(wire)
     if (!("data" in event) || !("sessionID" in event.data) || typeof event.data.sessionID !== "string") return
     const sessionID = event.data.sessionID
     const result = (messages: SessionMessageInfo[], touched: string[] = []): V2SessionReduction => ({

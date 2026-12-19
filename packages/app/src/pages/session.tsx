@@ -347,7 +347,7 @@ function SessionPanelFrame(props: ParentProps<{ newLayout: boolean; raised?: boo
         "shadow-[var(--v2-elevation-raised)]": props.newLayout && props.raised,
       }}
     >
-      <Show when={props.raised}><Nightfall controls /></Show>
+      <Show when={props.raised}><Nightfall /></Show>
       {props.children}
     </div>
   )

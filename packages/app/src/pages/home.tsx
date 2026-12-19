@@ -22,7 +22,7 @@ export function NewHome() {
         bg-v2-background-bg-base shadow-[var(--v2-elevation-raised)]
       `}
     >
-      <Nightfall controls />
+      <Nightfall />
       <ScrollView
         class="h-full [container-type:size]"
         thumbContainer={scroll.viewport.thumbTrack}
@@ -37,7 +37,7 @@ export function NewHome() {
             lg:grid-cols-[280px_minmax(0,720px)] lg:grid-rows-1 lg:gap-8 lg:px-6
           `}
         >
-          <Logo class="absolute left-4 top-6 w-36 lg:left-7 lg:top-12 lg:w-44" />
+          <Logo arrivalTarget class="absolute left-4 top-6 w-36 lg:left-7 lg:top-12 lg:w-44" />
           <HomeProjects projects={projects} scroll={scroll} />
           <HomeSessions sessions={sessions} search={search} scroll={scroll} />
           <HomeUtilityNav

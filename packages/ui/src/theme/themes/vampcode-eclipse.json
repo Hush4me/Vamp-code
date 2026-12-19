@@ -1,0 +1,77 @@
+{
+  "$schema": "https://opencode.ai/desktop-theme.json",
+  "name": "Violet Eclipse",
+  "id": "vampcode-eclipse",
+  "light": {
+    "palette": {
+      "neutral": "#fffafb",
+      "ink": "#20151a",
+      "primary": "#59329f",
+      "accent": "#59329f",
+      "interactive": "#59329f",
+      "success": "#136746",
+      "warning": "#844c06",
+      "error": "#ac3023",
+      "info": "#255b8b"
+    },
+    "overrides": {
+      "button-primary-base": "#59329f",
+      "border-focus": "#59329f",
+      "text-interactive-base": "#59329f",
+      "syntax-comment": "#74646b",
+      "syntax-keyword": "#59329f",
+      "syntax-property": "#784084",
+      "syntax-string": "#15664f",
+      "syntax-constant": "#285783",
+      "syntax-primitive": "#91421b"
+    },
+    "v2Overrides": {
+      "v2-text-text-accent": "#59329f",
+      "v2-text-text-accent-hover": "#59329f",
+      "v2-border-border-focus": "#59329f"
+    }
+  },
+  "dark": {
+    "palette": {
+      "neutral": "#100b18",
+      "ink": "#fff8fa",
+      "primary": "#c99bff",
+      "interactive": "#c99bff",
+      "accent": "#c99bff",
+      "success": "#65d5a1",
+      "warning": "#efb563",
+      "error": "#ff7254",
+      "info": "#8ebfff",
+      "diffAdd": "#5ccc98",
+      "diffDelete": "#ff646f"
+    },
+    "overrides": {
+      "background-base": "#100b18",
+      "background-weak": "#100e11",
+      "background-strong": "#161417",
+      "button-primary-base": "#c99bff",
+      "border-focus": "#c99bff",
+      "border-interactive-focus": "#c99bff",
+      "text-base": "#eee7ea",
+      "text-weak": "#beb4bb",
+      "text-weaker": "#a499a0",
+      "text-interactive-base": "#c99bff",
+      "icon-interactive-base": "#c99bff",
+      "syntax-comment": "#aaa0a8",
+      "syntax-keyword": "#c99bff",
+      "syntax-property": "#efb4e8",
+      "syntax-string": "#94deb5",
+      "syntax-constant": "#a3ceff",
+      "syntax-primitive": "#ffb580",
+      "syntax-type": "#ffda9c",
+      "syntax-diff-add": "#76dfa9",
+      "syntax-diff-delete": "#ff8592"
+    },
+    "v2Overrides": {
+      "v2-text-text-accent": "#c99bff",
+      "v2-text-text-accent-hover": "#c99bff",
+      "v2-border-border-focus": "#c99bff",
+      "v2-background-bg-accent": "#59329f"
+    }
+  }
+}

@@ -235,6 +235,7 @@ beforeAll(async () => {
   mock.module("@/context/server-sync", () => ({
     useServerSync: () => () => ({
       session: {
+        feedback: { begin: () => undefined, fail: () => undefined },
         remember: () => undefined,
         set: () => undefined,
         sync: async () => {

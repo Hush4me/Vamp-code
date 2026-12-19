@@ -5,6 +5,7 @@ import { groupParts, renderable, type PartGroup } from "@opencode-ai/session-ui/
 import { TimelineRow, type SummaryDiff } from "./timeline-row"
 import { uniqueSummaryDiffs } from "./summary-diffs"
 import { compareMessages } from "@/utils/session-message"
+import { collectThinkingSkills, hasThinkingTrace } from "./timeline-activity-data"
 
 export { TimelineRow, type SummaryDiff } from "./timeline-row"
 
@@ -41,14 +42,27 @@ export namespace Timeline {
     status: SessionStatus["type"],
     inlineComments: boolean,
     projectedUserMessages: UserMessage[],
+    integratedActivity = false,
+    activatedSkills?: ReturnType<typeof collectThinkingSkills>,
   ) {
-    const turns: { user: UserMessage; assistants: AssistantMessage[] }[] = []
-    const turnByUserID = new Map<string, (typeof turns)[number]>()
+    type Turn = { user: UserMessage; assistants: AssistantMessage[]; shell?: true }
+    const turns: Turn[] = []
+    const turnByUserID = new Map<string, Turn>()
+    const skills = integratedActivity ? activatedSkills ?? collectThinkingSkills(messages) : undefined
+
+    const insertRecoveredTurn = (turn: Turn) => {
+      const index = turns.findIndex(({ user }) =>
+        (turn.user.time.created - user.time.created || compareMessages(turn.user, user)) < 0,
+      )
+      if (index < 0) turns.push(turn)
+      else turns.splice(index, 0, turn)
+      turnByUserID.set(turn.user.id, turn)
+    }
     messages.forEach((message) => {
       const projected = getMessage(message.id)
       if (message.type === "shell" && projected?.role === "user") {
         const assistant = getMessage(`${message.id}:assistant`)
-        const turn = { user: projected, assistants: assistant?.role === "assistant" ? [assistant] : [] }
+        const turn: Turn = { user: projected, assistants: assistant?.role === "assistant" ? [assistant] : [], shell: true }
         turns.push(turn)
         turnByUserID.set(projected.id, turn)
         return
@@ -68,17 +82,10 @@ export namespace Timeline {
       }
       const user = getMessage(projected.parentID)
       if (user?.role !== "user") return
-      const turn = { user, assistants: [projected] }
-      turns.push(turn)
-      turnByUserID.set(user.id, turn)
+      insertRecoveredTurn({ user, assistants: [projected] })
     })
     projectedUserMessages.forEach((user) => {
-      if (turnByUserID.has(user.id)) return
-      const turn = { user, assistants: [] }
-      const index = turns.findIndex((item) => compareMessages(user, item.user) < 0)
-      if (index < 0) turns.push(turn)
-      if (index >= 0) turns.splice(index, 0, turn)
-      turnByUserID.set(user.id, turn)
+      if (!turnByUserID.has(user.id)) insertRecoveredTurn({ user, assistants: [] })
     })
     const activeMessageID = turns.at(-1)?.user.id
     return {
@@ -93,6 +100,9 @@ export namespace Timeline {
           status,
           turn.user.id === activeMessageID,
           inlineComments,
+          integratedActivity,
+          turn.shell,
+          !!skills?.get(turn.user.id)?.length,
         ),
       ),
     }
@@ -108,6 +118,9 @@ export namespace Timeline {
     isActive: boolean,
     // v2 renders comments inside the user message attachments row instead of a strip row
     inlineComments: boolean,
+    integratedActivity = false,
+    standaloneShell = false,
+    hasNativeSkill = false,
   ) {
     const rows: TimelineRow.TimelineRow[] = []
 
@@ -120,9 +133,10 @@ export namespace Timeline {
     const latestError = assistantMessages.at(-1)?.error
     const error = latestError?.name === "MessageAbortedError" ? undefined : latestError
 
+    const assistantParts = assistantMessages.map((message) => getMessageParts(message.id))
     const assistantPartRefs = assistantMessages.flatMap((message, messageIndex) =>
-      getMessageParts(message.id)
-        .filter((part) => renderable(part, showReasoning))
+      assistantParts[messageIndex]!
+        .filter((part) => (!integratedActivity || part.type !== "reasoning") && renderable(part, showReasoning))
         .map((part) => ({ messageID: message.id, messageIndex, part })),
     )
     const assistantItems =
@@ -159,6 +173,13 @@ export namespace Timeline {
       }),
     )
 
+    if (integratedActivity && !standaloneShell) {
+      const hasCurrentRun = isActive && (status !== "idle" || assistantMessages.length > 0)
+      if (hasCurrentRun || hasNativeSkill || assistantParts.some((parts) => hasThinkingTrace(parts, true))) {
+        rows.push(new TimelineRow.Thinking({ userMessageID: userMessage.id }))
+      }
+    }
+
     if (compaction) {
       rows.push(
         new TimelineRow.TurnDivider({
@@ -190,9 +211,10 @@ export namespace Timeline {
       assistantGroupIndex += 1
     })
 
-    if (isActive && status === "busy" && !error && (showReasoning ? assistantPartRefs.length === 0 : true)) {
-      const heading = assistantMessages
-        .flatMap((message) => getMessageParts(message.id))
+    const legacyReplyVisible = showReasoning && assistantPartRefs.length > 0
+    if (!integratedActivity && isActive && status === "busy" && !error && !legacyReplyVisible) {
+      const heading = assistantParts
+        .flat()
         .map((part) => (part.type === "reasoning" && part.text ? reasoningHeading(part.text) : undefined))
         .find((value): value is string => !!value)
 

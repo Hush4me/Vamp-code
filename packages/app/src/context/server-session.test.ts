@@ -1640,3 +1640,160 @@ describe("server session", () => {
     expect(ctx.store.data.session_status["session-0"]).toBeUndefined()
   })
 })
+
+describe("provider turn outcomes", () => {
+  test("legacy standalone provider errors stop Thinking without leaking provider details", async () => {
+    const client = messageClient(response())
+    client.session.status = (async () => ({ data: {} })) as typeof client.session.status
+    const store = createServerSession(client)
+    store.feedback.begin("child", "msg_1")
+    store.set("session_status", "child", { type: "busy" })
+    store.apply({
+      type: "session.error",
+      properties: { sessionID: "child", error: { name: "APIError", data: { statusCode: 429, message: "sensitive-provider-data" } } },
+    })
+    await Bun.sleep(0)
+    expect(store.data.session_working("child")).toBe(false)
+    expect(store.data.session_feedback.child).toMatchObject({ kind: "error", messageID: "msg_1" })
+    expect(store.data.session_feedback.child?.message).toContain("rate-limiting")
+    expect(store.data.session_feedback.child?.message).not.toContain("sensitive-provider-data")
+  })
+
+  test("a recoverable legacy error does not unlock an active provider turn", async () => {
+    const client = messageClient(response([
+      { info: userMessage("msg_1"), parts: [] },
+      { info: assistantMessage("msg_2", "msg_1"), parts: [textPart("msg_2")] },
+    ]))
+    client.session.status = (async () => ({ data: { child: { type: "busy" } } })) as typeof client.session.status
+    const store = createServerSession(client)
+    store.feedback.begin("child", "msg_1")
+    store.set("session_status", "child", { type: "busy" })
+    store.apply({
+      type: "session.error",
+      properties: { sessionID: "child", error: { name: "UnknownError", data: { message: "Recoverable context error" } } },
+    })
+    await Bun.sleep(0)
+    expect(store.data.session_working("child")).toBe(true)
+    expect(store.data.session_feedback.child).toBeUndefined()
+    store.apply({ type: "session.idle", properties: { sessionID: "child" } })
+    await store.sync("child")
+    await Promise.resolve()
+    expect(store.data.session_working("child")).toBe(false)
+    expect(store.data.session_feedback.child).toBeUndefined()
+  })
+
+  test("native execution failures reach the tracked turn", () => {
+    const store = createServerSession(messageClient())
+    store.feedback.begin("child", "msg_1")
+    store.applyV2({ type: "session.execution.started", data: { sessionID: "child" } } as OpenCodeEvent)
+    store.applyV2({
+      type: "session.execution.failed",
+      data: { sessionID: "child", error: { type: "unknown", message: "Authentication failed" } },
+    } as OpenCodeEvent)
+    expect(store.data.session_working("child")).toBe(false)
+    expect(store.data.session_feedback.child?.message).toContain("denied access")
+  })
+
+  test("legacy terminal event distinguishes empty and recovered replies", async () => {
+    for (const visible of [false, true]) {
+      const store = createServerSession(messageClient(response([
+        { info: userMessage("msg_1"), parts: [] },
+        { info: assistantMessage("msg_2", "msg_1"), parts: visible ? [textPart("msg_2")] : [] },
+      ])), { retry: (fn) => fn() })
+      store.feedback.begin("child", "msg_1")
+      store.apply({ type: "session.idle", properties: { sessionID: "child" } })
+      await store.sync("child")
+      await Promise.resolve()
+      expect(store.data.session_feedback.child?.kind).toBe(visible ? undefined : "empty")
+      expect(store.data.session_working("child")).toBe(false)
+    }
+  })
+
+  test("an empty cached conversation retains a valid limit on completion recovery", async () => {
+    const client = messageClient(
+      response(),
+      response([{ info: userMessage("msg_1"), parts: [] }]),
+    )
+    const store = createServerSession(client, { retry: (fn) => fn() })
+    await store.sync("child")
+    store.feedback.begin("child", "msg_1")
+    store.set("session_status", "child", { type: "busy" })
+    store.apply({ type: "session.idle", properties: { sessionID: "child" } })
+    await store.sync("child")
+    await Promise.resolve()
+    expect(client.requests).toEqual([
+      { sessionID: "child", limit: 20, before: undefined },
+      { sessionID: "child", limit: 20, before: undefined },
+    ])
+    expect(store.data.session_working("child")).toBe(false)
+    expect(store.data.session_feedback.child?.kind).toBe("empty")
+  })
+
+  test("a completed visible stream does not force an older history read", async () => {
+    const client = messageClient()
+    const store = createServerSession(client)
+    store.feedback.begin("child", "msg_1")
+    store.apply({ type: "message.updated", properties: { info: userMessage("msg_1") } })
+    store.apply({ type: "message.updated", properties: { info: assistantMessage("msg_2", "msg_1") } })
+    store.apply({ type: "message.part.updated", properties: { part: textPart("msg_2", { text: "" }) } })
+    for (const delta of ["First", " second"]) {
+      store.apply({
+        type: "message.part.delta",
+        properties: { sessionID: "child", messageID: "msg_2", partID: "part", field: "text", delta },
+      })
+      await Promise.resolve()
+    }
+    store.apply({ type: "session.idle", properties: { sessionID: "child" } })
+    expect(client.requests).toHaveLength(0)
+    expect(store.data.part.msg_2[0]).toMatchObject({ type: "text", text: "First second" })
+    expect(store.data.session_feedback.child).toBeUndefined()
+  })
+  test("native step completion without text reports an empty reply", async () => {
+    const store = createServerSession(
+      messageClient(response([
+        { info: userMessage("msg_1"), parts: [] },
+        { info: assistantMessage("msg_2", "msg_1"), parts: [] },
+      ])),
+    )
+    store.set("session_message", "child", [{
+      id: "msg_1", type: "user", text: "hi", time: { created: 1 },
+    }])
+    store.feedback.begin("child", "msg_1")
+    const base = { durable: { aggregateID: "child", seq: 1, version: 1 }, location: { directory: "/repo" } }
+    const apply = (type: string, created: number, data: object) =>
+      store.applyV2({ ...base, id: "evt_test_" + created, type, created, data: { sessionID: "child", ...data } } as OpenCodeEvent)
+    apply("session.execution.started", 2, {})
+    apply("session.step.started", 3, {
+      assistantMessageID: "msg_2", agent: "build", model: { id: "model", providerID: "provider" },
+    })
+    apply("session.step.ended", 4, { assistantMessageID: "msg_2", finish: "stop" })
+    apply("session.execution.succeeded", 5, {})
+    await store.sync("child")
+    await Promise.resolve()
+    expect(store.data.session_working("child")).toBe(false)
+    expect(store.data.session_feedback.child).toMatchObject({ kind: "empty", messageID: "msg_1" })
+  })
+  test("a stale direct request failure cannot replace the newer active turn", () => {
+    const store = createServerSession(messageClient())
+    store.feedback.begin("child", "msg_1")
+    store.feedback.begin("child", "msg_2")
+    store.feedback.fail("child", { statusCode: 500 }, "msg_1")
+    expect(store.data.session_feedback.child).toBeUndefined()
+    store.feedback.cancel("child")
+  })
+})
+describe("Auto guide history", () => {
+  test("does not count local optimistic messages as admitted turns", async () => {
+    const client = messageClient(response())
+    const store = createServerSession(client)
+    store.optimistic.add({ sessionID: "child", message: userMessage("msg_1"), parts: [textPart("msg_1")] })
+    expect(await store.hasUserTurn("child")).toBe(false)
+    expect(client.requests).toEqual([{ sessionID: "child", limit: 50, before: undefined }])
+  })
+
+  test("finds an admitted user in a reopened chat without local cache", async () => {
+    const client = messageClient(response([{ info: userMessage("msg_1"), parts: [] }]))
+    const store = createServerSession(client)
+    expect(await store.hasUserTurn("child")).toBe(true)
+  })
+})

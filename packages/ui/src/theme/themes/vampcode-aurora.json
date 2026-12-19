@@ -1,0 +1,77 @@
+{
+  "$schema": "https://opencode.ai/desktop-theme.json",
+  "name": "Polar Veil",
+  "id": "vampcode-aurora",
+  "light": {
+    "palette": {
+      "neutral": "#fffafb",
+      "ink": "#20151a",
+      "primary": "#086152",
+      "accent": "#086152",
+      "interactive": "#086152",
+      "success": "#136746",
+      "warning": "#844c06",
+      "error": "#ac3023",
+      "info": "#255b8b"
+    },
+    "overrides": {
+      "button-primary-base": "#086152",
+      "border-focus": "#086152",
+      "text-interactive-base": "#086152",
+      "syntax-comment": "#74646b",
+      "syntax-keyword": "#086152",
+      "syntax-property": "#784084",
+      "syntax-string": "#15664f",
+      "syntax-constant": "#285783",
+      "syntax-primitive": "#91421b"
+    },
+    "v2Overrides": {
+      "v2-text-text-accent": "#086152",
+      "v2-text-text-accent-hover": "#086152",
+      "v2-border-border-focus": "#086152"
+    }
+  },
+  "dark": {
+    "palette": {
+      "neutral": "#080f12",
+      "ink": "#fff8fa",
+      "primary": "#69edc0",
+      "interactive": "#69edc0",
+      "accent": "#69edc0",
+      "success": "#65d5a1",
+      "warning": "#efb563",
+      "error": "#ff7254",
+      "info": "#8ebfff",
+      "diffAdd": "#5ccc98",
+      "diffDelete": "#ff646f"
+    },
+    "overrides": {
+      "background-base": "#080f12",
+      "background-weak": "#100e11",
+      "background-strong": "#161417",
+      "button-primary-base": "#69edc0",
+      "border-focus": "#69edc0",
+      "border-interactive-focus": "#69edc0",
+      "text-base": "#eee7ea",
+      "text-weak": "#beb4bb",
+      "text-weaker": "#a499a0",
+      "text-interactive-base": "#69edc0",
+      "icon-interactive-base": "#69edc0",
+      "syntax-comment": "#aaa0a8",
+      "syntax-keyword": "#69edc0",
+      "syntax-property": "#efb4e8",
+      "syntax-string": "#94deb5",
+      "syntax-constant": "#a3ceff",
+      "syntax-primitive": "#ffb580",
+      "syntax-type": "#ffda9c",
+      "syntax-diff-add": "#76dfa9",
+      "syntax-diff-delete": "#ff8592"
+    },
+    "v2Overrides": {
+      "v2-text-text-accent": "#69edc0",
+      "v2-text-text-accent-hover": "#69edc0",
+      "v2-border-border-focus": "#69edc0",
+      "v2-background-bg-accent": "#086152"
+    }
+  }
+}

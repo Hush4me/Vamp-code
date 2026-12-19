@@ -1,11 +1,62 @@
 import { describe, expect, test } from "bun:test"
 import type { OpenCodeEvent, SessionMessageInfo } from "@opencode-ai/client/promise"
 import { createV2SessionReducer } from "./server-session-v2-reducer"
+import { normalizeSessionMessages } from "@/utils/session-message"
+import { collectThinkingTrace } from "@/pages/session/timeline/timeline-activity-data"
 
 const event = (input: object) => input as OpenCodeEvent
 const base = { created: 1, location: { directory: "/repo" }, durable: { aggregateID: "ses_1", seq: 1, version: 1 } }
 
 describe("v2 session reducer", () => {
+  test("projects real v2.6.4 inbox, reasoning and distinct tool branches before a final reply", () => {
+    const reducer = createV2SessionReducer()
+    let messages: SessionMessageInfo[] = []
+    const checked = (type: string, data: Record<string, unknown>) => {
+      const result = reducer.reduce(messages, event({
+        ...base,
+        id: "evt_fixture",
+        type,
+        data: { sessionID: "ses_1", ...data },
+      }))
+      if (result) messages = result.messages
+      return result
+    }
+
+    checked("session.inbox.enqueued", {
+      inboxID: "msg_user",
+      item: { type: "user", delivery: "steer", payload: { text: "Review a file" } },
+    })
+    expect(messages).toEqual([])
+    checked("session.inbox.delivered", { inboxID: "msg_user" })
+
+    const step = { assistantMessageID: "msg_assistant" }
+    checked("session.step.started", { ...step, agent: "build", model: { id: "model", providerID: "provider" } })
+    checked("session.reasoning.started", { ...step, ordinal: 0, native: {} })
+    checked("session.reasoning.ended", { ...step, ordinal: 0, text: "PRIVATE_REASONING_SENTINEL", native: {} })
+    checked("session.tool.input.started", { ...step, id: "call_read", name: "read" })
+    checked("session.tool.input.started", { ...step, id: "call_search", name: "grep" })
+    checked("session.tool.input.delta", { ...step, id: "call_read", delta: '{"filePath":"fixture"}' })
+    checked("session.tool.input.ended", { ...step, id: "call_read", text: '{"filePath":"fixture"}' })
+    checked("session.tool.called", { ...step, id: "call_read", input: { filePath: "fixture" }, executed: true })
+    checked("session.tool.success", {
+      ...step, id: "call_read", executed: true, content: [{ type: "text", text: "PRIVATE_RESULT_SENTINEL" }],
+    })
+
+    const normalized = normalizeSessionMessages("ses_1", messages)
+    expect(normalized.messages).toMatchObject([
+      { id: "msg_user", role: "user" },
+      { id: "msg_assistant", role: "assistant", parentID: "msg_user" },
+    ])
+    const trace = collectThinkingTrace(normalized.parts.get("msg_assistant") ?? [], true)
+    expect(trace).toMatchObject([
+      { label: "Thought", state: "completed" },
+      { id: "tool:call_read", label: "Read file", state: "completed" },
+      { id: "tool:call_search", label: "Search files", state: "pending" },
+    ])
+    expect(JSON.stringify(trace)).not.toContain("SENTINEL")
+  })
+
+
   test("projects promoted input and streaming assistant content", () => {
     const reducer = createV2SessionReducer()
     let messages: SessionMessageInfo[] = []

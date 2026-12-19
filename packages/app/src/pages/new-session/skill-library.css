@@ -1,3 +1,19 @@
+.vc-session-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+}
+.vc-session-tools .vc-skills {
+  margin: 0;
+  background: transparent;
+  border-color: transparent;
+}
+.vc-session-tools .vc-skills:hover {
+  background: var(--background-base);
+  text-decoration: none;
+}
 .vc-skills {
   display: inline-flex;
   margin: 0 auto;

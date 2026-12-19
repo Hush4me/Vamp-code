@@ -2,7 +2,10 @@ import { expect, test } from "bun:test"
 import { resolveThemeVariant } from "./resolve"
 import { resolveThemeVariantV2 } from "./v2/resolve"
 import type { DesktopTheme } from "./types"
-import theme from "./themes/vampcode.json"
+import rain from "./themes/vampcode-rain.json"
+import aurora from "./themes/vampcode-aurora.json"
+import eclipse from "./themes/vampcode-eclipse.json"
+import blood from "./themes/vampcode.json"
 
 function luminance(hex: string) {
   const rgb = [1, 3, 5].map((start) => {
@@ -18,8 +21,8 @@ function contrast(text: string, surface: string) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
 }
 
-for (const mode of ["light", "dark"] as const) {
-  test(`Vampcode ${mode} action labels, links and code meet AA contrast`, () => {
+for (const theme of [blood, rain, aurora, eclipse]) for (const mode of ["light", "dark"] as const) {
+  test(`${theme.name} ${mode} action labels, links and code meet AA contrast`, () => {
     const variant = (theme as DesktopTheme)[mode]
     const tokens = resolveThemeVariant(variant, mode === "dark")
     const v2 = resolveThemeVariantV2(variant, mode === "dark")

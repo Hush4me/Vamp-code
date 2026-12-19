@@ -16,7 +16,8 @@ import { useSync, type DirectorySync } from "@/context/sync"
 import { Identifier } from "@/utils/id"
 import { Worktree as WorktreeState } from "@/utils/worktree"
 import { buildRequestParts } from "./build-request-parts"
-import { guidance } from "./vampcode-modes"
+import { active as vampModeActive, guidance } from "./vampcode-modes"
+import { createTurnAdmission } from "./turn-admission"
 import { setCursorPosition } from "./editor-dom"
 import { formatServerError } from "@/utils/server-errors"
 import { ScopedKey } from "@/utils/server-scope"
@@ -31,6 +32,7 @@ type PendingPrompt = {
 }
 
 const pending = new Map<string, PendingPrompt>()
+const admitTurn = createTurnAdmission()
 
 export type FollowupDraft = {
   sessionID: string
@@ -118,12 +120,11 @@ export async function sendFollowupDraft(input: FollowupSendInput) {
       dataUrl: await blobDataUrl(attachment.blob, attachment.mime),
     })),
   )
-  const instructions = guidance(input.draft.sessionDirectory)
   const { requestParts, optimisticParts } = buildRequestParts({
     prompt: input.draft.prompt,
     context: input.draft.context,
     images: encodedImages,
-    text: instructions ? text + "\n\n" + instructions : text,
+    text,
     sessionID: input.draft.sessionID,
     messageID,
     sessionDirectory: input.draft.sessionDirectory,
@@ -167,40 +168,57 @@ export async function sendFollowupDraft(input: FollowupSendInput) {
       return false
     }
 
-    await input.api.prompt({
-      sessionID: input.draft.sessionID,
-      id: messageID,
-      agent: input.draft.agent,
-      model: input.draft.model,
-      variant: input.draft.variant,
-      legacyParts: requestParts,
-      text: requestParts.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n"),
-      files: requestParts.flatMap((part) => {
-        if (part.type !== "file") return []
-        const text = part.source?.text
-        return [
-          {
-            uri: part.url,
-            name: part.filename,
-            mention: text ? { start: text.start, end: text.end, text: text.value } : undefined,
-          },
-        ]
-      }),
-      agents: requestParts.flatMap((part) =>
-        part.type === "agent"
-          ? [
+    const directory = input.draft.sessionDirectory
+    await admitTurn(
+      input.serverSync.session,
+      input.draft.sessionID,
+      vampModeActive(directory, "auto") ? () => input.serverSync.session.hasUserTurn(input.draft.sessionID) : undefined,
+      async (firstTurn) => {
+        const instructions = guidance(directory, firstTurn, input.draft.model)
+        const outgoingParts = instructions ? [...requestParts] : requestParts
+        const first = outgoingParts[0]
+        if (instructions) {
+          if (text.trim() && first?.type === "text") outgoingParts[0] = { ...first, text: text + "\n\n" + instructions }
+          else outgoingParts.unshift({ id: Identifier.ascending("part"), type: "text", text: instructions })
+        }
+        input.serverSync.session.feedback.begin(input.draft.sessionID, messageID)
+        await input.api.prompt({
+          sessionID: input.draft.sessionID,
+          id: messageID,
+          agent: input.draft.agent,
+          model: input.draft.model,
+          variant: input.draft.variant,
+          legacyParts: outgoingParts,
+          text: outgoingParts.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n"),
+          files: outgoingParts.flatMap((part) => {
+            if (part.type !== "file") return []
+            const text = part.source?.text
+            return [
               {
-                name: part.name,
-                mention: part.source
-                  ? { start: part.source.start, end: part.source.end, text: part.source.value }
-                  : undefined,
+                uri: part.url,
+                name: part.filename,
+                mention: text ? { start: text.start, end: text.end, text: text.value } : undefined,
               },
             ]
-          : [],
-      ),
-    })
+          }),
+          agents: outgoingParts.flatMap((part) =>
+            part.type === "agent"
+              ? [
+                  {
+                    name: part.name,
+                    mention: part.source
+                      ? { start: part.source.start, end: part.source.end, text: part.source.value }
+                      : undefined,
+                  },
+                ]
+              : [],
+          ),
+        })
+      },
+    )
     return true
   } catch (err) {
+    input.serverSync.session.feedback.fail(input.draft.sessionID, err, messageID)
     batch(() => {
       setIdle()
       remove()

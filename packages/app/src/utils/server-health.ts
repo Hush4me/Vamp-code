@@ -104,6 +104,23 @@ export async function checkServerHealth(
     if ("data" in current && current.data) return current.data
     if (signal?.aborted) return { healthy: false }
 
+    const info = await fetch(new URL("/api/info", server.url), {
+      signal,
+      headers: server.password
+        ? { Authorization: "Basic " + authTokenFromCredentials({ username: server.username, password: server.password }) }
+        : undefined,
+    })
+      .then(async (response) => {
+        if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) return
+        const value: unknown = await response.json()
+        if (!value || typeof value !== "object" || !("pid" in value) || typeof value.pid !== "number") return
+        if (!("version" in value) || typeof value.version !== "string") return
+        return { healthy: true, version: value.version }
+      })
+      .catch(() => undefined)
+    if (info) return info
+    if (signal?.aborted) return { healthy: false }
+
     return createSdkForServer({ server, fetch, signal })
       .global.health()
       .then((x) => (x.error ? next(count, x.error) : { healthy: x.data?.healthy === true, version: x.data?.version }))

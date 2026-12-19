@@ -3,8 +3,11 @@ import type { AssistantMessage, Message, Part, SessionStatus, UserMessage } from
 import { createMemo, type Accessor } from "solid-js"
 import { reuseTimelineRows } from "./row-reconciliation"
 import { Timeline, TimelineRow } from "./rows"
+import { collectThinkingSkills } from "./timeline-activity-data"
 
 export { reuseTimelineRows } from "./row-reconciliation"
+
+const emptyActivatedSkills: ReturnType<typeof collectThinkingSkills> = new Map()
 
 export function createTimelineProjection(input: {
   messages: Accessor<Message[]>
@@ -14,6 +17,7 @@ export function createTimelineProjection(input: {
   status: Accessor<SessionStatus>
   showReasoningSummaries: Accessor<boolean>
   inlineComments: Accessor<boolean>
+  integratedActivity?: boolean
 }) {
   const messageByID = createMemo(() => new Map(input.messages().map((message) => [message.id, message] as const)))
   const assistantMessagesByParent = createMemo(() => {
@@ -29,6 +33,9 @@ export function createTimelineProjection(input: {
     })
     return result
   })
+  const activatedSkills = createMemo(() =>
+    input.integratedActivity ? collectThinkingSkills(input.sessionMessages()) : emptyActivatedSkills,
+  )
   const projection = createMemo(() =>
     Timeline.constructSessionMessageRows(
       input.sessionMessages(),
@@ -38,6 +45,8 @@ export function createTimelineProjection(input: {
       input.status().type,
       input.inlineComments(),
       input.userMessages(),
+      input.integratedActivity,
+      activatedSkills(),
     ),
   )
   const activeMessageID = createMemo(() => projection().activeMessageID)
@@ -70,6 +79,7 @@ export function createTimelineProjection(input: {
 
   return {
     activeMessageID,
+    activatedSkills,
     assistantMessagesByParent,
     lastAssistantGroupKey,
     messageByID,

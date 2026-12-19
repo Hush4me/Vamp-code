@@ -1,8 +1,6 @@
 .vc-session > .nightfall { opacity:.64; z-index:-1; }
-.vc-session > .night-control { z-index:3; top:48px; bottom:auto; }
 .vc-session > .nightfall .blood-moon { top:19%; }
 .vamp-home .nightfall { opacity:.51; }
-.vamp-home .night-control { z-index:1; }
 .vamp-home .blood-moon { top:46%; }
 .vamp-home .nightfall > svg { position:absolute; bottom:0; height:65%; }
 .nightfall > svg { position:relative; }
@@ -12,15 +10,60 @@
   [data-component="session-new-design"] [data-component="vampcode"] { width:200px; }
 }
 
-.nightfall, .night-control { display: none; }
-:root[data-theme="vampcode"][data-color-scheme="dark"] .nightfall {
+.nightfall {
   display: block;
   position: absolute;
   inset: 0;
   pointer-events: none;
   overflow: hidden;
-  background: radial-gradient(ellipse 78% 60% at 82% 66%, #721329, transparent 87%),
-    linear-gradient(#09080c 0%, #190a13 50%, #510c1e 83%);
+  background: radial-gradient(ellipse 78% 60% at 82% 66%, #701530, transparent 82%),
+    linear-gradient(#09080c 0%, #170b18 42%, #5b1127 70%, #180914 95%);
+}
+:root[data-color-scheme="light"] .nightfall { opacity: .32; }
+:root[data-theme="vampcode-aurora"] .nightfall {
+  background: radial-gradient(ellipse at 64% 80%,#246569,transparent 70%),linear-gradient(#030a19,#102839 55%,#13303a);
+  --vc-tone: 178deg;
+}
+:root[data-theme="vampcode-eclipse"] .nightfall {
+  background: radial-gradient(ellipse at 81% 29%,#52216d,transparent 40%),linear-gradient(#090514,#221437 54%,#643672);
+  --vc-tone: 291deg;
+}
+:root[data-theme="vampcode-rain"] .nightfall {
+  background: radial-gradient(ellipse at 78% 37%,#25466a,transparent 46%),linear-gradient(#050812,#0e1b31 50%,#204669);
+  --vc-tone: 227deg;
+}
+.nightfall > svg, .nightfall .vamp-mist { filter:hue-rotate(var(--vc-tone,0deg)); }
+:root[data-theme="vampcode-aurora"] .vc-curtain {
+  position:absolute;
+  inset:-15%;
+  background: radial-gradient(ellipse 58% 24% at 22% 26%, transparent 36%,#39f5bd4a 60%,#7af8d625 66%, transparent 78%),
+    radial-gradient(ellipse 47% 40% at 85% 0%,transparent 54%,#299ace52 79%,transparent 98%);
+  animation:vc-veil 9s ease-in-out infinite alternate;
+}
+@keyframes vc-veil {
+  from { transform: translateX(-6%) skewY(-9deg); opacity:.6; }
+  to { transform:translateX(9%) skewY(7deg); opacity:1; }
+}
+:root[data-theme="vampcode-aurora"] .blood-moon,
+:root[data-theme="vampcode-rain"] .blood-moon {
+  background:radial-gradient(circle at 40% 27%, #fff, #9bd9eb 66%, #5f82a2);
+  border-color:#ecffff;
+  box-shadow:0 0 88px #85ffff4d;
+}
+:root[data-theme="vampcode-rain"] .blood-moon { opacity:.56; }
+:root[data-theme="vampcode-rain"] .vamp-mist {
+  background: radial-gradient(ellipse 42% 7% at 77% 26%,#0b1422de,transparent),
+    radial-gradient(ellipse 40% 6% at 95% 20%,#111626dc,transparent);
+  filter:none;
+}
+:root[data-theme="vampcode-eclipse"] .blood-moon {
+  background:#0c0714;
+  border:2px solid #f3caff;
+  box-shadow: 4px 2px 9px #fff,0 0 35px #ca68ff,0 0 115px #a148f990;
+}
+:root[data-theme="vampcode-eclipse"] .blood-moon svg { display:none; }
+@media (prefers-reduced-motion:reduce) {
+  .nightfall .vc-curtain { animation-duration:45s; }
 }
 .blood-moon {
   position: absolute;
@@ -30,37 +73,28 @@
   aspect-ratio: 1;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: linear-gradient(160deg,#ff886d,#fa2743 48%,#910825 88%);
+  overflow: hidden;
+  background: radial-gradient(circle at 39% 22%,#ffad82,#fa3d4e 47%,#a30c32 82%);
+  border: 1px solid #ffac8866;
   box-shadow: 0 0 80px #ff173438, 0 0 180px #ef133524;
 }
-.night-wing { position:absolute; left:20%; }
+.blood-moon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, #48062310 3px 4px);
+}
 .vamp-mist {
   position: absolute;
   inset: 0 -15%;
   background: radial-gradient(ellipse 35% 5% at 18% 66%,#ef264325,transparent),
     radial-gradient(ellipse 24% 3% at 82% 58%,#ff32451f,transparent);
 }
-@media screen {
-  :root[data-theme="vampcode"][data-color-scheme="dark"] .night-control {
-    display:grid;
-    position:absolute;
-    right:16px;
-    bottom:16px;
-    width:34px;
-    height:34px;
-    place-items:center;
-    color:#debec7;
-    background:#160d13;
-    border:1px solid #704051;
-    border-radius:50%;
-    cursor:pointer;
-  }
-  .night-control:hover, .night-control:focus-visible { outline:2px solid #ff7084; }
-  .nightfall[data-paused="false"] .blood-moon { animation: vc-tide 5s ease-in-out infinite alternate; }
-  .nightfall[data-paused="false"] .vamp-mist { animation: drift 7s ease-in-out infinite alternate; }
-  .nightfall[data-paused="true"] * { animation-play-state: paused; }
+@media (prefers-reduced-motion: no-preference) {
+  .nightfall .blood-moon { animation: vc-tide 5s ease-in-out infinite alternate; }
+  .nightfall .vamp-mist { animation: drift 7s ease-in-out infinite alternate; }
 }
-@keyframes vc-tide { from {transform:translate(-50%,0)} to {transform:translate(-50%,9%) scale(1.05)} }
+@keyframes vc-tide { from {transform:translate(-50%,0)} to {transform:translate(-50%,4%) scale(1.015)} }
 @media (prefers-reduced-motion:no-preference){ .vamp-composer { animation: rise-in .42s ease-out; } }
 @keyframes drift { from { transform:translateX(-9%) } to { transform:translateX(9%) } }
 @keyframes flight {
@@ -92,11 +126,6 @@
   [data-component="vampcode"] > g:last-child {
     animation: vampcode-settle 340ms cubic-bezier(0.18, 0.72, 0.22, 1) both;
   }
-
-  [data-component="vampcode"] > g:first-child path {
-    transform-origin: 64px 64px;
-    animation: vampcode-strike 320ms cubic-bezier(0.18, 0.72, 0.22, 1) both;
-  }
 }
 
 @keyframes vampcode-trace {
@@ -105,13 +134,7 @@
   100% { opacity: 0; stroke-dashoffset: -1; }
 }
 
-@keyframes vampcode-strike {
-  from { transform: translateY(-18px) scaleX(0.7); }
-  60% { transform: translateY(4px) scaleX(1.04); }
-  to { transform: none; }
-}
-
 @keyframes vampcode-settle {
-  from { transform: translateX(8px); opacity: 0; }
-  to { transform: none; opacity: 1; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

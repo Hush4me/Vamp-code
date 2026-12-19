@@ -43,8 +43,6 @@ import { SessionRetry } from "@opencode-ai/session-ui/session-retry"
 import { isScrollKeyTarget, scrollKey, scrollKeyOwner, ScrollView } from "@opencode-ai/ui/scroll-view"
 import { StickyAccordionHeader } from "@opencode-ai/ui/sticky-accordion-header"
 import { TextField } from "@opencode-ai/ui/text-field"
-import { TextReveal } from "@opencode-ai/ui/text-reveal"
-import { TextShimmer } from "@opencode-ai/ui/text-shimmer"
 import type {
   AssistantMessage,
   Message as MessageType,
@@ -70,6 +68,7 @@ import { useSettings } from "@/context/settings"
 import { legacySessionHref, requireServerKey, sessionHref } from "@/utils/session-route"
 import { useSDK } from "@/context/sdk"
 import { useSync } from "@/context/sync"
+import { useServerSync } from "@/context/server-sync"
 import { notifySessionTabsRemoved } from "@/components/titlebar-session-events"
 import { sessionTitle } from "@/utils/session-title"
 import { scheduleConnectedMeasure } from "./measure"
@@ -77,12 +76,18 @@ import { observeElementOffsetReconnectAware } from "./observe-element-offset"
 import { createTimelineProjection } from "./projection"
 import { MessageComment, SummaryDiff, TimelineRow, TimelineRowMap } from "./rows"
 import { filterVirtualIndexes } from "./virtual-items"
+import { ReplyStatus, ThinkingTree } from "./timeline-activity"
+import { collectThinkingTrace, hasVisibleTurnOutput } from "./timeline-activity-data"
 
 const emptyMessages: MessageType[] = []
 const emptyParts: PartType[] = []
 const emptyTools: ToolPart[] = []
 const emptyAssistantMessages: AssistantMessage[] = []
 const idle = { type: "idle" as const }
+const noVisibleReply = {
+  kind: "empty" as const,
+  message: "This model finished without sending a visible reply. Try again or choose another model.",
+}
 
 type FramedTimelineRow = Exclude<TimelineRow.TimelineRow, { _tag: "TurnGap" }>
 type TimelineRowByTag<T extends TimelineRow.TimelineRow["_tag"]> = Extract<TimelineRow.TimelineRow, { _tag: T }>
@@ -127,19 +132,6 @@ const markBoundaryGesture = (input: {
   ) {
     input.onMarkScrollGesture(input.root)
   }
-}
-
-function TimelineThinkingRow(props: { reasoningHeading?: string; showReasoningSummaries: boolean }) {
-  const language = useLanguage()
-
-  return (
-    <div data-slot="session-turn-thinking">
-      <TextShimmer text={language.t("ui.sessionTurn.status.thinking")} />
-      <Show when={!props.showReasoningSummaries}>
-        <TextReveal text={props.reasoningHeading} class="session-turn-thinking-heading" travel={25} duration={700} />
-      </Show>
-    </div>
-  )
 }
 
 function TimelineDiffSummaryRow(props: { diffs: SummaryDiff[] }) {
@@ -262,6 +254,7 @@ export function MessageTimeline(props: {
   const serverSDK = useServerSDK()
   const sdk = useSDK()
   const sync = useSync()
+  const serverSync = useServerSync()
   const settings = useSettings()
   const dialog = useDialog()
   const sessionArchive = useSessionArchive()
@@ -339,6 +332,7 @@ export function MessageTimeline(props: {
     status: sessionStatus,
     showReasoningSummaries: settings.general.showReasoningSummaries,
     inlineComments: settings.general.newLayoutDesigns,
+    integratedActivity: true,
   })
   const activeMessageID = projection.activeMessageID
   const assistantMessagesByParent = projection.assistantMessagesByParent
@@ -348,6 +342,12 @@ export function MessageTimeline(props: {
   const messageRowIndex = projection.messageRowIndex
   const timelineRowByKey = projection.rowByKey
   const timelineRows = projection.rows
+  const turnFeedback = (userMessageID: string) => {
+    const id = sessionID()
+    if (!id || activeMessageID() !== userMessageID) return
+    const feedback = serverSync().session.data.session_feedback?.[id]
+    if (feedback && (!feedback.messageID || feedback.messageID === userMessageID)) return feedback
+  }
 
   let prependAnchor: { key: string; offset: number } | undefined
   let prependAnchorFrame: number | undefined
@@ -939,6 +939,18 @@ export function MessageTimeline(props: {
 
   const workingTurn = (userMessageID: string) => sessionStatus().type !== "idle" && activeMessageID() === userMessageID
 
+  const [animatedTurn, setAnimatedTurn] = createSignal<string>()
+  createEffect(() => {
+    const id = activeMessageID()
+    if (id && workingTurn(id)) {
+      setAnimatedTurn(id)
+      return
+    }
+    // The final delta and idle event may be applied before the virtual reply row mounts.
+    const expire = setTimeout(() => setAnimatedTurn(undefined), 5000)
+    onCleanup(() => clearTimeout(expire))
+  })
+
   const turnDurationMs = (userMessageID: string) => {
     const message = messageByID().get(userMessageID)
     if (!message || message.role !== "user") return
@@ -1124,6 +1136,19 @@ export function MessageTimeline(props: {
           const m = messageByID().get(userMessageRow().userMessageID)
           if (m?.role === "user") return m
         })
+        const userID = () => userMessageRow().userMessageID
+        const assistants = () => assistantMessagesByParent().get(userID()) ?? emptyAssistantMessages
+        const activityParts = createMemo(() => assistants().flatMap((item) => getMsgParts(item.id)))
+        const lastAssistant = () => assistants().at(-1)
+        const lastError = () => lastAssistant()?.error
+        const emptyReply = () =>
+          userID() === activeMessageID() &&
+          sessionStatus().type === "idle" &&
+          !!lastAssistant() &&
+          !lastError() &&
+          typeof lastAssistant()?.time?.completed === "number" &&
+          !hasVisibleTurnOutput(activityParts(), sync().data.part_text_accum_delta)
+        const feedback = () => turnFeedback(userID()) ?? (emptyReply() ? noVisibleReply : undefined)
         const messageComments = createMemo(() => {
           if (!settings.general.newLayoutDesigns()) return []
           return getMsgParts(userMessageRow().userMessageID).flatMap((part) => MessageComment.fromPart(part) ?? [])
@@ -1142,6 +1167,14 @@ export function MessageTimeline(props: {
                       comments={messageComments()}
                     />
                   </div>
+                  <Show when={!lastError() && feedback()}>
+                    {(notice) => (
+                      <ReplyStatus
+                        text={notice().message}
+                        kind={notice().kind === "waiting" ? "waiting" : "error"}
+                      />
+                    )}
+                  </Show>
                 </div>
               )}
             </Show>
@@ -1166,12 +1199,22 @@ export function MessageTimeline(props: {
       }
       case "AssistantPart": {
         const assistantPartRow = row as Accessor<TimelineRowByTag<"AssistantPart">>
+        const textReply = () => {
+          const group = assistantPartRow().group
+          return group.type === "part" && getMsgPart(group.ref.messageID, group.ref.partID)?.type === "text"
+        }
         return (
           <TimelineRowFrame row={assistantPartRow}>
             <div data-slot="session-turn-message-container" class="w-full px-4 md:px-5">
               <div
                 data-slot="session-turn-assistant-content"
-                aria-hidden={workingTurn(assistantPartRow().userMessageID)}
+                classList={{
+                  "vamp-reply-text":
+                    textReply() &&
+                    (workingTurn(assistantPartRow().userMessageID) ||
+                      (activeMessageID() === assistantPartRow().userMessageID &&
+                        animatedTurn() === assistantPartRow().userMessageID)),
+                }}
               >
                 {renderAssistantPartGroup(assistantPartRow, onSizeChange)}
               </div>
@@ -1181,12 +1224,32 @@ export function MessageTimeline(props: {
       }
       case "Thinking": {
         const thinkingRow = row as Accessor<TimelineRowByTag<"Thinking">>
+        const id = () => thinkingRow().userMessageID
+        const disclosureKey = () => `thinking:${id()}`
+        const open = () => toolOpen[disclosureKey()] === true
+        const nodes = createMemo(() =>
+          open()
+            ? collectThinkingTrace(
+                (assistantMessagesByParent().get(id()) ?? emptyAssistantMessages).flatMap((message) =>
+                  getMsgParts(message.id),
+                ),
+                true,
+                projection.activatedSkills().get(id()),
+              )
+            : [],
+        )
         return (
           <TimelineRowFrame row={thinkingRow}>
             <div data-slot="session-turn-message-container" class="w-full px-4 md:px-5">
-              <TimelineThinkingRow
-                reasoningHeading={thinkingRow().reasoningHeading}
-                showReasoningSummaries={settings.general.showReasoningSummaries()}
+              <ThinkingTree
+                thinking={workingTurn(id())}
+                label={workingTurn(id()) ? language.t("ui.sessionTurn.status.thinking") : "Turn activity"}
+                nodes={nodes()}
+                open={open()}
+                onOpenChange={(value) => {
+                  setToolOpen(disclosureKey(), value)
+                  onSizeChange?.()
+                }}
               />
             </div>
           </TimelineRowFrame>
@@ -1214,11 +1277,15 @@ export function MessageTimeline(props: {
       }
       case "Error": {
         const errorRow = row as Accessor<TimelineRowByTag<"Error">>
+        const message = () => {
+          const feedback = turnFeedback(errorRow().userMessageID)
+          return feedback?.kind === "error" ? feedback.message : errorRow().text
+        }
         return (
           <TimelineRowFrame row={errorRow}>
             <div data-slot="session-turn-message-container" class="w-full px-4 md:px-5">
               <Card variant="error" class="error-card">
-                {errorRow().text}
+                {message()}
               </Card>
             </div>
           </TimelineRowFrame>
