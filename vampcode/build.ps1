@@ -8,7 +8,7 @@ function Assert-ExitCode([string]$step) {
 }
 $build = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ("vampcode-" + [guid]::NewGuid()))
 $repo = Split-Path $PSScriptRoot
-$installer = Join-Path $repo 'Vampcode-Setup-1.2.0-x64.exe'
+$installer = Join-Path $repo 'Vampcode-Setup-1.3.0-x64.exe'
 $url = 'https://github.com/anomalyco/opencode/releases/download/v1.19.6/opencode-desktop-win-x64.exe'
 $expected = '13da6af6d1db8b067378b1183c5d2de1433915dd5124482d94e5e348ec667735'
 Push-Location $repo

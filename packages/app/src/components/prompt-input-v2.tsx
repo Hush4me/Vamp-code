@@ -2,6 +2,7 @@ import { ImagePreview } from "@opencode-ai/ui/image-preview"
 import { useDialog } from "@opencode-ai/ui/context/dialog"
 import { For, createSignal } from "solid-js"
 import "./vamp-picker.css"
+import { active, toggle, workflow, readGuide, saveGuide } from "./prompt-input/vampcode-modes"
 import type { ReferenceInfo } from "@opencode-ai/sdk/v2/client"
 import { createEffect, createMemo, on, Show } from "solid-js"
 import { DialogConnectProvider } from "@/components/dialog-connect-provider"
@@ -486,21 +487,70 @@ function PromptInputV2ModelControl(props: {
   const level = () => props.model.variant.current() ?? "default"
   const index = () => Math.max(0,levels().indexOf(level()))
   let effort!: HTMLDialogElement
+  const workspace = useSDK()
+  const dir = () => workspace().directory
+  const [draft, edit] = createSignal("")
+  const [notice, report] = createSignal("")
+  let file!: HTMLInputElement
+  let options!: HTMLDetailsElement
+  async function importGuide() {
+    const source = file.files?.[0]
+    if (!source) return
+    file.value = ""
+    if (source.size>512*1024) return report("Choose a Markdown file under 512 KB.")
+    try {
+      const value=await source.text()
+      if (!value.trim() || value.includes("\0")) return report("Choose a nonempty UTF-8 Markdown file.")
+      edit(value)
+      report("Imported "+source.name+". Review and save to apply.")
+    } catch { report("Unable to read this file.") }
+  }
+  function openEffort(anchor: HTMLButtonElement) {
+    if (effort.open) return effort.close()
+    const box = anchor.getBoundingClientRect()
+    options.open=false
+    edit(readGuide(dir()))
+    report("")
+    effort.style.maxHeight=""
+    effort.showModal()
+    const w = effort.offsetWidth
+    const left = Math.max(8, Math.min(innerWidth-w-8, box.left+box.width/2-w/2))
+    const above = box.top >= effort.offsetHeight+12 || box.top > innerHeight-box.bottom
+    effort.style.left = left+"px"
+    effort.style.maxHeight = Math.max(120,(above ? box.top : innerHeight-box.bottom)-20)+"px"
+    effort.style.top = (above ? box.top-effort.offsetHeight-9 : box.bottom+9)+"px"
+    effort.style.transformOrigin = (box.left+box.width/2-left)+"px "+(above?"100%":"0%")
+    if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
+      effort.animate([
+        {opacity:0,transform:"scale(.24,.08)"},
+        {opacity:1,transform:"scale(1.025,1.035)",offset:.76},
+        {opacity:1,transform:"scale(1)"},
+      ],{duration:335,easing:"cubic-bezier(.21,.76,.27,1)"})
+    }
+  }
   const amount = () => index()/Math.max(1,levels().length-1)
   const choose = (i:number) => props.model.variant.set(i ? levels()[i] : undefined)
   return <>
     <button type="button" class="vc-choose" data-action="prompt-model" aria-label="Choose model and effort"
       onClick={() => { panel.showModal(); filter.focus() }}>
-      {props.model.current()?.name ?? "Choose model"} ▾
+      {props.model.current() ? props.model.current()!.provider.name + " / " + props.model.current()!.name : "Choose model"} ▾
     </button>
     <button class="vc-level" type="button" aria-haspopup="dialog" aria-label="Adjust effort"
-      onClick={() => effort.showModal()}>
+      onClick={e => openEffort(e.currentTarget)}>
       <svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true">
         <For each={[0,1,2,3]}>{n => <path d={`M${n*5+1} 15l2 -${4+n*3}`} stroke-width="3" stroke={n<=amount()*3?"#ff3758":"#786570"} />}</For>
       </svg>
       {levels().length===1?"Fixed":level()}
+      <Show when={active(dir(),"auto")}> · Auto</Show>
+      <Show when={active(dir(),"persistent")}> · Persistent</Show>
     </button>
     <dialog class="vc-orbit" ref={effort} aria-label="Reasoning effort" onClose={props.onClose}
+      onClick={e => {
+        const r=effort.getBoundingClientRect()
+        if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) {
+          if (e.target===effort) effort.close()
+        }
+      }}
       style={{"--heat":String(amount()),"--lit":amount()*100+"%"}}>
       <header>Reasoning effort<button type="button" onClick={()=>effort.close()}>Done</button></header>
       <div class="vc-eclipse">
@@ -529,7 +579,27 @@ function PromptInputV2ModelControl(props: {
             <button type="button" aria-pressed={level()===v} onClick={()=>choose(i())}>{v}</button>
           }</For></nav>
         </Show>
-        <small>{props.model.current()?.name ?? "No model selected"}</small>
+          <div class="vc-modes">
+            <button type="button" title="Ask the model to retry and verify within this turn" aria-pressed={active(dir(),"persistent")} onClick={()=>toggle(dir(),"persistent")}>Persistent</button>
+            <button type="button" aria-pressed={active(dir(),"auto")} onClick={()=>toggle(dir(),"auto")}>Auto</button>
+          </div>
+          <details ref={options} onToggle={()=>{if(options.open) effort.scrollTop=options.offsetTop}}>
+            <summary>Auto · Customize AGENTS.md</summary>
+            <p>Auto sends this full text with each regular chat message in this project. Save a local copy here. Leave secrets out.</p>
+            <input ref={file} type="file" hidden accept=".md,.markdown,.txt" onChange={importGuide}/>
+            <button type="button" onClick={()=>file.click()}>Import AGENTS.md</button>
+            <button type="button" onClick={()=>{edit(workflow);report("Save to restore the default.")}}>Use default</button>
+            <textarea aria-label="Auto instructions" spellcheck={false} value={draft()}
+              onInput={e=>{edit(e.currentTarget.value);report("Unsaved changes")}}
+              onKeyDown={e=>{if(e.key!=="Escape")e.stopPropagation()}} />
+            <button type="button" class="vc-save" disabled={!draft().trim()} onClick={()=>{
+              try {
+                saveGuide(dir(),draft())
+                report(active(dir(),"auto")?"Saved. Auto is on.":"Saved. Turn on Auto to use it.")
+              }catch {report("Could not save. Check local storage space.")}
+            }}>Save instructions</button>
+            <span role="status">{notice()}</span>
+          </details>
       </footer>
     </dialog>
     <dialog ref={panel} class="vc-picker" aria-label="Model and effort" onClose={props.onClose}>

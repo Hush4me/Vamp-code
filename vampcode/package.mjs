@@ -15,7 +15,7 @@ cpSync(base, app, {recursive:true, filter: p => !p.endsWith("app-update.yml") &&
 extractAll(archive, src)
 const pkg = JSON.parse(readFileSync(join(src,"package.json"),"utf8"))
 if (pkg.version !== "1.19.6") throw Error("Unexpected OpenCode version")
-Object.assign(pkg, {name:"vampcode", productName:"Vampcode", version:"1.2.0", author:"Vampcode contributors", homepage:"https://github.com/Hush4me/Vamp-code"})
+Object.assign(pkg, {name:"vampcode", productName:"Vampcode", version:"1.3.0", author:"Vampcode contributors", homepage:"https://github.com/Hush4me/Vamp-code"})
 writeFileSync(join(src,"package.json"), JSON.stringify(pkg,null,2))
 for (const dir of ["renderer","preload"]) rmSync(join(src,"out",dir), {recursive:true})
 cpSync(resolve(root,"../packages/desktop/out"),join(src,"out"),{recursive:true})
@@ -32,6 +32,6 @@ const exe = join(app,"Vampcode.exe")
 renameSync(join(app,"OpenCode.exe"),exe)
 await rcedit(exe, {
   icon:join(root,"art/vampcode.ico"),
-  "file-version":"1.2.0", "product-version":"1.2.0",
+  "file-version":"1.3.0", "product-version":"1.3.0",
   "version-string":{ProductName:"Vampcode",FileDescription:"Vampcode",InternalName:"Vampcode",OriginalFilename:"Vampcode.exe",CompanyName:"Vampcode contributors",LegalCopyright:"OpenCode and Vampcode contributors"}
 })
