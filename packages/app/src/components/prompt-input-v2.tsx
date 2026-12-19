@@ -485,23 +485,53 @@ function PromptInputV2ModelControl(props: {
     .sort((a,b)=>(order.includes(a)?order.indexOf(a):99)-(order.includes(b)?order.indexOf(b):99))])
   const level = () => props.model.variant.current() ?? "default"
   const index = () => Math.max(0,levels().indexOf(level()))
+  let effort!: HTMLDialogElement
+  const amount = () => index()/Math.max(1,levels().length-1)
+  const choose = (i:number) => props.model.variant.set(i ? levels()[i] : undefined)
   return <>
     <button type="button" class="vc-choose" data-action="prompt-model" aria-label="Choose model and effort"
       onClick={() => { panel.showModal(); filter.focus() }}>
       {props.model.current()?.name ?? "Choose model"} ▾
     </button>
-    <label class="vc-power" classList={{fixed:levels().length===1}}
-      title={levels().length===1 ? "This model does not expose adjustable effort" : "Reasoning effort"}
-      style={{"--charge": (100*index()/Math.max(1,levels().length-1))+"%"}}>
-      <span class="vc-rail">
-        <span class="vc-current" />
-        <input type="range" aria-label="Reasoning effort" disabled={levels().length===1}
-          min="0" max={Math.max(1,levels().length-1)} step="1"
-          value={index()} aria-valuetext={level()}
-          onInput={e => props.model.variant.set(e.currentTarget.valueAsNumber ? levels()[e.currentTarget.valueAsNumber] : undefined)} />
-      </span>
-      <Show when={levels().length===1 ? "Fixed" : level()} keyed>{v => <b>{v}</b>}</Show>
-    </label>
+    <button class="vc-level" type="button" aria-haspopup="dialog" aria-label="Adjust effort"
+      onClick={() => effort.showModal()}>
+      <svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true">
+        <For each={[0,1,2,3]}>{n => <path d={`M${n*5+1} 15l2 -${4+n*3}`} stroke-width="3" stroke={n<=amount()*3?"#ff3758":"#786570"} />}</For>
+      </svg>
+      {levels().length===1?"Fixed":level()}
+    </button>
+    <dialog class="vc-orbit" ref={effort} aria-label="Reasoning effort" onClose={props.onClose}
+      style={{"--heat":String(amount()),"--lit":amount()*100+"%"}}>
+      <header>Reasoning effort<button type="button" onClick={()=>effort.close()}>Done</button></header>
+      <div class="vc-eclipse">
+        <svg viewBox="0 0 680 248" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <circle cx="340" cy="124" r="85" fill="#0c060e" stroke="#ff3856" stroke-width="2"/>
+          <For each={Array.from({length:72},(_,i)=>i)}>{i=>
+            <path transform={`rotate(${i*5} 340 124)`} d={`M340 28 v-${i%6===0?17:6}`}
+              stroke={i<amount()*72?"#ff5069":"#854053"} stroke-width="2"/>
+          }</For>
+          <For each={[-1,1]}>{side=>
+            <g transform={`translate(340 124) scale(${side} 1)`}>
+              <For each={Array.from({length:16},(_,i)=>i)}>{i=>
+                <path class="vc-plume" style={{"animation-delay":-i*.13+"s"}} d={`M119 ${i*2-14} Q170 ${i*5-85} 219 ${i*6-36} T370 ${i*11-98}`}
+                  fill="none" stroke="#ff3658" stroke-width="1.4"/>
+              }</For>
+            </g>
+          }</For>
+        </svg>
+        <Show when={levels().length===1?"Fixed":level()} keyed>{v=><strong>{v}</strong>}</Show>
+      </div>
+      <footer>
+        <Show when={levels().length>1} fallback={<p>This model has no adjustable effort. Choose a model with reasoning options.</p>}>
+          <input type="range" aria-label="Reasoning effort" min="0" max={levels().length-1} step="1"
+            value={index()} aria-valuetext={level()} onInput={e=>choose(e.currentTarget.valueAsNumber)} />
+          <nav aria-label="Effort levels"><For each={levels()}>{(v,i)=>
+            <button type="button" aria-pressed={level()===v} onClick={()=>choose(i())}>{v}</button>
+          }</For></nav>
+        </Show>
+        <small>{props.model.current()?.name ?? "No model selected"}</small>
+      </footer>
+    </dialog>
     <dialog ref={panel} class="vc-picker" aria-label="Model and effort" onClose={props.onClose}>
         <header><strong>Choose model</strong><button type="button" onClick={() => panel.close()}>Done</button></header>
       <input type="search" ref={filter} aria-label="Search models" placeholder="Search models and providers" onInput={e => setQuery(e.currentTarget.value)} />

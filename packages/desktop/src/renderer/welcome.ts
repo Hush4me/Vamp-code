@@ -1,29 +1,44 @@
 const arrival = document.getElementById("arrival")!
+const mark = arrival.querySelector("svg")!
 const enter = arrival.querySelector("button")!
 const root = document.getElementById("root")!
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches
 root.inert = true
-const first = !localStorage.getItem("vampcode.welcome.1")
-function dismiss() {
-  localStorage.setItem("vampcode.welcome.1", "seen")
+const start = performance.now()
+function finish() {
   root.inert = false
-  arrival.classList.add("leaving")
-  setTimeout(() => arrival.remove(), 310)
+  arrival.remove()
 }
-const inspect = () => {
-  if (!root.querySelector("button, [contenteditable=true], [role=alert]")) return
-  observer.disconnect()
-  clearTimeout(recover)
-  enter.disabled = false
-  enter.textContent = "Enter Vampcode"
-  enter.onclick = dismiss
-  enter.focus()
-  if (!first) setTimeout(dismiss, Math.max(0, 1650 - performance.now()))
+function land() {
+  const target = [...root.querySelectorAll<SVGPathElement>('[data-component="vampcode"] > g:first-child path')]
+    .find(node => node.getBoundingClientRect().width > 0)
+  if (!target && performance.now()-start < 3200) return
+  clearInterval(timer)
+  if (reduced) return finish()
+  const dest = target?.getBoundingClientRect()
+  const source = mark.querySelector("path")!.getBoundingClientRect()
+  const scale = dest ? dest.width/source.width : .06
+  const x = dest ? dest.left - source.left*scale : innerWidth*.47
+  const y = dest ? dest.top - source.top*scale : innerHeight*.46
+  mark.style.transformOrigin = "0 0"
+  if (target) target.style.visibility = "hidden"
+  arrival.classList.add("flying")
+  const flight = mark.animate([
+    {transform:"translate(0,0) scale(1)"},
+    {transform:`translate(${x}px,${y}px) scale(${scale})`,opacity:dest?1:0},
+  ],{duration:950,easing:"cubic-bezier(.68,0,.14,1)",fill:"forwards"})
+  flight.onfinish = () => {
+    if (target) target.style.visibility = ""
+    finish()
+  }
 }
-const recover = setTimeout(() => {
-  enter.disabled = false
-  enter.textContent = "Workspace slow to start. Retry"
-  enter.onclick = () => location.reload()
-}, 20000)
-const observer = new MutationObserver(inspect)
-observer.observe(root, { childList: true, subtree: true })
-inspect()
+const timer = setInterval(() => {
+  const elapsed = performance.now()-start
+  if (elapsed>16000) {
+    enter.disabled=false
+    enter.textContent="Retry opening Vampcode"
+    enter.onclick=()=>location.reload()
+  }
+  if (!root.querySelector("button,[contenteditable=true],[role=alert]")) return
+  if (reduced || elapsed>1450) land()
+},65)

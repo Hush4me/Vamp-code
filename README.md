@@ -6,9 +6,9 @@ Vampcode is an independent Windows x64 desktop fork of [OpenCode 1.19.6](https:/
 
 ## Install
 
-Build the unsigned Windows installer using the instructions below. Close Vampcode before installing an update.
+Download the unsigned Windows installer from [Releases](https://github.com/Hush4me/Vamp-code/releases) or build it below. Close Vampcode before installing an update.
 
-On first launch, select **Enter Vampcode**. In a new session, open the model picker to choose a connected model and adjust effort if the model supports variants. Use **Skills** to search 868 bundled guides and insert one into your draft. Review it before sending.
+The opening animation settles above the composer. Select a connected model, then click the effort control beside it to choose a reasoning level. Models without adjustable effort show Fixed. Use **Skills** to search 868 bundled guides and insert one into your draft. Review it before sending.
 
 ## Appearance and storage
 
