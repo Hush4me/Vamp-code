@@ -1,5 +1,23 @@
 .vc-choose,.vc-picker button { cursor:pointer; padding:6px 12px; border-radius:6px; color:var(--text-base); background:var(--background-strong); transition:background .16s; }
-.vc-choose { max-width:36vw; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.vc-choose { max-width:min(25vw,190px); white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.vc-power { display:inline-flex; align-items:center; gap:9px; padding-inline:8px; color:var(--text-base); flex-shrink:0; }
+.vc-power b { font-size:12px; text-transform:capitalize; min-width:44px; font-weight:550; }
+.vc-rail { position:relative; width:clamp(62px,10vw,124px); height:28px; display:flex; align-items:center; }
+.vc-rail:before,.vc-current { content:""; position:absolute; height:5px; background:#65535a; border-radius:4px; width:100%; pointer-events:none; }
+.vc-current { width:var(--charge); background:linear-gradient(100deg,#bd1237,#ff5262,#ffd0bd,#f82c50,#bd1237); background-size:220% 100%; }
+.vc-power input { position:absolute; inset:0; appearance:none; width:100%; height:100%; cursor:pointer; margin:0; background:transparent; }
+.vc-power input::-webkit-slider-thumb { appearance:none; background:#ff3551; width:14px; height:16px; clip-path:polygon(0 4%,35% 15%,50% 58%,65% 15%,100% 4%,50% 100%); }
+.vc-power input:focus-visible { outline:2px solid var(--border-focus); outline-offset:2px; }
+.vc-power.fixed .vc-rail { display:none; }
+.vc-power.fixed b { color:var(--text-weak); }
+@media(prefers-reduced-motion:no-preference) {
+  .vc-current { transition:width .18s ease-out; animation:vc-flow 2s linear infinite; }
+  .vc-power b { animation:vc-level .24s ease-out; }
+  .vc-power input::-webkit-slider-thumb { transition:transform .18s ease-out; }
+  .vc-power input:active::-webkit-slider-thumb { transform:scale(1.4); }
+}
+@keyframes vc-flow { to { background-position:183% 0; } }
+@keyframes vc-level { from { transform:translateY(5px); color:#ff4765; opacity:.45; } }
 .vc-picker { width:min(480px,94vw); margin:auto; padding:20px; border:1px solid var(--border-base); border-radius:14px; background:var(--background-base); color:var(--text-base); font-size:14px; line-height:1.5; }
 .vc-picker[open] { display:grid; gap:14px; }
 .vc-picker::backdrop { background:#050207bd; }

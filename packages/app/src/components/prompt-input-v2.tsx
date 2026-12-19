@@ -480,15 +480,30 @@ function PromptInputV2ModelControl(props: {
   const [query, setQuery] = createSignal("")
   const models = createMemo(() => props.model.list().filter(m =>
     [m.name, m.provider.name, m.id].join(" ").toLowerCase().includes(query().toLowerCase().trim())))
-  const levels = () => ["default", ...props.model.variant.list().filter(v => v !== "default")]
+  const order = ["none","minimal","low","medium","high","xhigh","max"]
+  const levels = createMemo(() => ["default", ...props.model.variant.list().filter(v => v !== "default")
+    .sort((a,b)=>(order.includes(a)?order.indexOf(a):99)-(order.includes(b)?order.indexOf(b):99))])
   const level = () => props.model.variant.current() ?? "default"
+  const index = () => Math.max(0,levels().indexOf(level()))
   return <>
     <button type="button" class="vc-choose" data-action="prompt-model" aria-label="Choose model and effort"
       onClick={() => { panel.showModal(); filter.focus() }}>
-      {props.model.current()?.name ?? "Choose model"} {levels().length > 1 ? " · " + level() : ""} ▾
+      {props.model.current()?.name ?? "Choose model"} ▾
     </button>
+    <label class="vc-power" classList={{fixed:levels().length===1}}
+      title={levels().length===1 ? "This model does not expose adjustable effort" : "Reasoning effort"}
+      style={{"--charge": (100*index()/Math.max(1,levels().length-1))+"%"}}>
+      <span class="vc-rail">
+        <span class="vc-current" />
+        <input type="range" aria-label="Reasoning effort" disabled={levels().length===1}
+          min="0" max={Math.max(1,levels().length-1)} step="1"
+          value={index()} aria-valuetext={level()}
+          onInput={e => props.model.variant.set(e.currentTarget.valueAsNumber ? levels()[e.currentTarget.valueAsNumber] : undefined)} />
+      </span>
+      <Show when={levels().length===1 ? "Fixed" : level()} keyed>{v => <b>{v}</b>}</Show>
+    </label>
     <dialog ref={panel} class="vc-picker" aria-label="Model and effort" onClose={props.onClose}>
-      <header><strong>Model and effort</strong><button type="button" onClick={() => panel.close()}>Done</button></header>
+        <header><strong>Choose model</strong><button type="button" onClick={() => panel.close()}>Done</button></header>
       <input type="search" ref={filter} aria-label="Search models" placeholder="Search models and providers" onInput={e => setQuery(e.currentTarget.value)} />
       <section>
         <For each={models()} fallback={<p>{query() ? "No matching models." : props.loading ? "Loading models…" : "Connect a provider to choose a model."}</p>}>{m =>
@@ -498,13 +513,6 @@ function PromptInputV2ModelControl(props: {
           </button>
         }</For>
       </section>
-      <Show when={levels().length > 1} fallback={<p>Effort is unavailable for this selection.</p>}>
-        <label>Reasoning effort · {level()}
-          <input aria-label="Reasoning effort" type="range" min="0" max={levels().length - 1}
-            value={Math.max(0,levels().indexOf(level()))} aria-valuetext={level()}
-            onInput={e => props.model.variant.set(e.currentTarget.valueAsNumber ? levels()[e.currentTarget.valueAsNumber] : undefined)} />
-        </label>
-      </Show>
       <button type="button" onClick={() => { panel.close(); props.onUnpaidClick() }}>Connect provider</button>
     </dialog>
   </>

@@ -1,4 +1,4 @@
-import { createSignal, For, onMount, Show, type ComponentProps } from "solid-js"
+import { createSignal, For, onMount, onCleanup, createEffect, Show, type ComponentProps } from "solid-js"
 
 const fang = "M12 22L49 32L64 74L79 32L116 22L94 82L94 53L64 111L34 53L34 82Z"
 
@@ -16,18 +16,75 @@ function ridge(depth: number) {
 
 const mountains = ["#631226", "#420b1c", "#270b15", "#140911", "#09080b"].map((fill,i) => ({fill, d:ridge(i)}))
 
-const [paused, pause] = createSignal(false)
+const [paused, pause] = createSignal(true)
 export function Nightfall(props: {controls?: boolean}) {
-  onMount(() => pause(localStorage.getItem("vampcode.motion") === "off"))
+  let sky!: HTMLCanvasElement
+  let elapsed = 0
+  onMount(() => {
+    const media = matchMedia("(prefers-reduced-motion: reduce)")
+    const sync = () => {
+      const pref = localStorage.getItem("vampcode.motion")
+      pause(pref ? pref === "off" : media.matches)
+    }
+    sync()
+    media.addEventListener("change", sync)
+    onCleanup(() => media.removeEventListener("change",sync))
+  })
+  createEffect(() => {
+    const stop = paused()
+    const ctx = sky.getContext("2d")
+    if (!ctx) return
+    let frame = 0, previous = 0
+    const draw = (now: number) => {
+      if (!stop) frame = requestAnimationFrame(draw)
+      if (previous && now - previous < 30) return
+      elapsed += previous ? Math.min(now - previous, 75) / 1000 : 0
+      previous = now
+      const w = sky.clientWidth, h = sky.clientHeight
+      if (!w || !h) return
+      if (sky.width !== w || sky.height !== h) { sky.width=w; sky.height=h }
+      ctx.clearRect(0,0,w,h)
+      for (let i=0; i<104; i++) {
+        const t = (elapsed*(.055+i%6*.012)+i*.61803)%1
+        const x = (w*((i*.38197)%1)+t*134+22*Math.sin(t*8+i))%(w+30)
+        const y = h*(1-t)
+        const alpha = Math.sin(t*Math.PI)*(.52+.32*Math.sin(i+elapsed*3))
+        ctx.globalAlpha = alpha * (Math.abs(x/w-.5)<.27 ? .28 : 1)
+        ctx.fillStyle = i%4 ? "#ff3456" : "#ffb18a"
+        ctx.beginPath()
+        ctx.ellipse(x,y,1+i%3*.4,2+i%5,-2.73,0,Math.PI*2)
+        ctx.fill()
+      }
+      for(let i=0;i<9;i++){
+        const t=(elapsed*.093+i*.113)%1
+        const x=w*(1.08-t*1.16)
+        const y=h*(.14+.055*Math.cos(t*9+i)+.036*(i%4))+10*Math.sin(elapsed*2+i)
+        const wing=11*Math.sin(elapsed*10+i)
+        ctx.save()
+        ctx.translate(x,y)
+        ctx.scale(.65+i%4*.22,.65+i%4*.22)
+        ctx.rotate(.14*Math.cos(elapsed+i))
+        ctx.globalAlpha=.96
+        ctx.fillStyle="#08050c"
+        ctx.beginPath()
+        ctx.moveTo(-2,0)
+        ctx.quadraticCurveTo(-9,wing-4,-19,wing)
+        ctx.quadraticCurveTo(-13,wing+2,-11,6)
+        ctx.quadraticCurveTo(-5,3,0,10)
+        ctx.quadraticCurveTo(5,3,11,6)
+        ctx.quadraticCurveTo(13,wing+2,19,wing)
+        ctx.quadraticCurveTo(9,wing-4,2,0)
+        ctx.lineTo(2,-3);ctx.lineTo(0,-1);ctx.lineTo(-2,-3)
+        ctx.fill()
+        ctx.restore()
+      }
+    }
+    draw(performance.now())
+    onCleanup(()=>cancelAnimationFrame(frame))
+  })
   return <>
     <div class="nightfall" aria-hidden="true" data-paused={paused()}>
-      <div class="blood-moon">
-        <For each={[0,1,2,3,4]}>{i =>
-          <svg class="night-wing" style={{"animation-delay": `-${i * 3.7}s`, top:`${i*12 + 18}%`, width:`${9+i*2}%`}} viewBox="0 0 60 28">
-            <path fill="#170912" d="M0 1Q19 4 26 12L27 7L30 10L33 7L34 12Q41 4 60 1Q49 8 50 17Q36 14 30 27Q24 14 10 17Q11 8 0 1Z" />
-          </svg>
-        }</For>
-      </div>
+      <div class="blood-moon" />
       <svg width="100%" height="100%" viewBox="0 0 1440 800" preserveAspectRatio="none">
         <For each={Array.from({length:130}, (_,i)=>i+1)}>{i =>
           <circle cx={(i*i*31.29)%1440} cy={(i*137.71)%640} r={i%4===0?1.15:0.65} opacity={0.19+(i%7)*0.07} fill="#ffc3ba"/>
@@ -35,6 +92,7 @@ export function Nightfall(props: {controls?: boolean}) {
         <For each={mountains}>{layer => <path {...layer}/>}</For>
       </svg>
       <div class="vamp-mist" />
+      <canvas ref={sky} style={{position:"absolute",inset:"0",width:"100%",height:"100%"}} />
     </div>
     <Show when={props.controls}>
       <button type="button" class="night-control" title={paused() ? "Play background" : "Pause background"}

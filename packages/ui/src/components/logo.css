@@ -1,7 +1,7 @@
-.vc-session > .nightfall { opacity:.42; z-index:-1; }
+.vc-session > .nightfall { opacity:.64; z-index:-1; }
 .vc-session > .night-control { z-index:3; top:48px; bottom:auto; }
 .vc-session > .nightfall .blood-moon { top:19%; }
-.vamp-home .nightfall { opacity:.34; }
+.vamp-home .nightfall { opacity:.51; }
 .vamp-home .night-control { z-index:1; }
 .vamp-home .blood-moon { top:46%; }
 .vamp-home .nightfall > svg { position:absolute; bottom:0; height:65%; }
@@ -40,7 +40,7 @@
   background: radial-gradient(ellipse 35% 5% at 18% 66%,#ef264325,transparent),
     radial-gradient(ellipse 24% 3% at 82% 58%,#ff32451f,transparent);
 }
-@media (prefers-reduced-motion: no-preference) {
+@media screen {
   :root[data-theme="vampcode"][data-color-scheme="dark"] .night-control {
     display:grid;
     position:absolute;
@@ -56,12 +56,12 @@
     cursor:pointer;
   }
   .night-control:hover, .night-control:focus-visible { outline:2px solid #ff7084; }
-  .night-wing { animation: flight 18s linear infinite; }
-  .night-wing path { transform-origin:center; animation: flap .54s ease-in-out infinite alternate; }
-  .vamp-mist { animation: drift 12s ease-in-out infinite alternate; }
+  .nightfall[data-paused="false"] .blood-moon { animation: vc-tide 5s ease-in-out infinite alternate; }
+  .nightfall[data-paused="false"] .vamp-mist { animation: drift 7s ease-in-out infinite alternate; }
   .nightfall[data-paused="true"] * { animation-play-state: paused; }
-  .vamp-composer { animation: rise-in .42s ease-out; }
 }
+@keyframes vc-tide { from {transform:translate(-50%,0)} to {transform:translate(-50%,9%) scale(1.05)} }
+@media (prefers-reduced-motion:no-preference){ .vamp-composer { animation: rise-in .42s ease-out; } }
 @keyframes drift { from { transform:translateX(-9%) } to { transform:translateX(9%) } }
 @keyframes flight {
   from { transform: translate(22vw,5vh) scale(.6); opacity:0 }
