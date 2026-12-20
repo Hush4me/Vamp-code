@@ -174,3 +174,24 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+:root[data-theme="vampcode"] .nightfall > :not(canvas) {display:none}
+:root[data-theme="vampcode"] .nightfall {
+  background:#100909 url("./red-cathedral.png") center bottom / max(100%,135cqh) 104% no-repeat;
+}
+:root[data-theme="vampcode"] .nightfall::after {content:none}
+:root[data-theme="vampcode"] .nightfall::before {
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse at center,#08050960,transparent 55%);
+}
+.vamp-home .vc-home-scrolled .vc-session-search-header::before,
+.vamp-home .vc-session-date::before {
+  content:""; position:absolute; inset:0 -14px; z-index:-1; pointer-events:none;
+  backdrop-filter:blur(14px);
+  mask-image:linear-gradient(to right,transparent,black 14px,black calc(100% - 14px),transparent),
+    linear-gradient(to bottom,black 70%,transparent);
+  mask-composite:intersect;
+}
+.vamp-home .vc-session-date::before {background:#0b080938}
+.vamp-home .home-session-group-header.vc-session-date::before {width:auto;height:auto;top:0}
+.vamp-home .home-session-group-header.vc-session-date::after {content:none}
+

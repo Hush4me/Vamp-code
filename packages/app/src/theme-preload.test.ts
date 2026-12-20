@@ -20,7 +20,7 @@ beforeEach(() => {
 })
 
 describe("theme preload", () => {
-  test("migrates stock themes to Blood Moon before mount", () => {
+  test("migrates stock themes to Red Cathedral before mount", () => {
     localStorage.setItem("opencode-theme-id", "oc-1")
     localStorage.setItem("opencode-theme-css-light", "--background-base:#fff;")
     localStorage.setItem("opencode-theme-css-dark", "--background-base:#000;")
@@ -59,3 +59,4 @@ describe("theme preload", () => {
     expect(document.getElementById("oc-theme-preload")?.textContent).toContain("--background-base:#fff;")
   })
 })
+

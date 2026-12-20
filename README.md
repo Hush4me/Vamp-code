@@ -1,18 +1,45 @@
-<h1 align="center">Vampcode · Nocturne R10.4 Workflows</h1>
+<h1 align="center">Vampcode · Nocturne R11.1 Red Cathedral</h1>
 
 <p align="center">A Windows coding workspace built on OpenCode. Choose a model, tune its reasoning effort and bring your project instructions into chat.</p>
 
-<p align="center"><a href="https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r10.4/Vampcode-Nocturne-R10.4-Workflows-x64.exe"><strong>Download R10.4 for Windows x64</strong></a> · <a href="https://github.com/Hush4me/Vamp-code/releases/tag/nocturne-r10.4">Release notes</a> · <a href="#skills">Skills</a> · <a href="#build-from-source">Build</a></p>
+<p align="center"><a href="https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r11.1/Vampcode-Nocturne-R11.1-Red-Cathedral-x64.exe"><strong>Download R11.1 for Windows x64</strong></a> · <a href="https://github.com/Hush4me/Vamp-code/releases/tag/nocturne-r11.1">Release notes</a> · <a href="#skills">Skills</a> · <a href="#build-from-source">Build</a></p>
 
-<p align="center"><img src="vampcode/showcase/ethereal-r103.jpg" alt="Ethereal theme with a folded blue wordmark and a pane of refracting glass" width="100%" /></p>
+<p align="center"><img src="vampcode/showcase/red-cathedral.jpg" alt="Red Cathedral and the new session controls in Vampcode for Windows" width="100%" /></p>
+
+## What changed in R11.1
+
+**Red Cathedral replaces Blood Moon.** Ravens cross the spires, embers rise through the fog and the doorway pulses against the wet steps. The scene keeps moving during chat. A new wordmark sits above a wider composer with a crimson send button.
+
+- **Workflows** opens six shortcuts beside Skills. Pick one to add a skill request to your draft, then describe the task and send it.
+- **Open project** opens the folder picker from a new session. The current project and Git status stay visible below the shortcuts.
+- **Session search** leaves the scene visible around the field. A soft blur separates the sticky header from scrolling results.
+- **Provider errors** distinguish an exhausted free allowance from temporary rate limits. A conversation summary only gets a completion divider after it succeeds.
+
+### Preview your work
+
+Choose **Browser** on the new session screen or press **Ctrl+Shift+B** in the editor. Start your dev server first. Open a shortcut for port 3000, 5173 or 8080, or enter a web address. The browser runs in a separate Vampcode window.
+
+| Task | Control |
+| --- | --- |
+| Keep a preview visible while coding | Stay on top |
+| Check a narrow layout | Select 390 px or 768 px, up to the available window width |
+| Share a visual bug | Copy image, then paste the visible page into chat |
+| Revisit a page | Ctrl+L and choose a recent path from this window |
+| Search the page | Ctrl+F, then Enter for the next match |
+| Refresh without cache | Ctrl+Shift+R |
+| Silence a preview | Mute |
+
+The browser uses an in-memory session shared by preview windows until Vampcode exits. Downloads, pop-ups and permission prompts are blocked. Some sign-in flows require an external browser.
+
+**Skills** now supports arrow keys in search, Enter to insert and Reset filters to clear search, favorites filtering and category together. The Windows build bundles OpenCode 2.6.6 and keeps Vampcode’s Electron interface.
 
 ## Ten animated themes
 
-Choose **Ethereal** in Settings for drifting glass and an upright wordmark above the composer. The nine themes below range from Blood Moon’s red skyline to Afterimage’s moving contours.
+Choose **Ethereal** in Settings for drifting glass and an upright wordmark above the composer. The nine themes below range from Red Cathedral’s skyline to Afterimage’s moving contours.
 
 <table>
 <tr>
-<td align="center" width="33%"><img src="vampcode/showcase/vampcode.gif" alt="Blood Moon animated background" width="100%"><br><strong>Blood Moon</strong></td>
+<td align="center" width="33%"><img src="vampcode/showcase/red-cathedral.jpg" alt="Red Cathedral" width="100%"><br><strong>Red Cathedral</strong></td>
 <td align="center" width="33%"><img src="vampcode/showcase/vampcode-aurora.gif" alt="Polar Veil animated background" width="100%"><br><strong>Polar Veil</strong></td>
 <td align="center" width="33%"><img src="vampcode/showcase/vampcode-eclipse.gif" alt="Violet Eclipse animated background" width="100%"><br><strong>Violet Eclipse</strong></td>
 </tr>
@@ -87,19 +114,19 @@ See [source notices](vampcode/notices) and [guide attribution](vampcode/safe-ski
 
 ## Install and update
 
-Close Vampcode Safe Skills Preview and run the unsigned Windows x64 installer. The preview has its own installation directory. Verify the R10.4 download with PowerShell.
+Close Vampcode Safe Skills Preview and run the unsigned Windows x64 installer. Windows still lists this release as Vampcode Safe Skills Preview. Verify the R11.1 download with PowerShell.
 
 ```powershell
-Get-FileHash .\Vampcode-Nocturne-R10.4-Workflows-x64.exe -Algorithm SHA256
+Get-FileHash .\Vampcode-Nocturne-R11.1-Red-Cathedral-x64.exe -Algorithm SHA256
 ```
 
-Compare the result with the SHA-256 shown with the installer on the release page.
+Expected SHA-256 for R11.1 is `75935A124654BB12D5986C5A1951C4E0C5DB8592E032C6163FFD5A70B772A48A`.
 
-R10 and earlier require a manual upgrade. Starting with the R10.1 source build, Vampcode checks GitHub shortly after startup and every 12 hours for a newer Nocturne preview with a Windows installer. **View release** opens GitHub. **Later** dismisses the offer for that launch. The OpenCode engine check runs separately.
+R10 and earlier require a manual upgrade. Starting with the R10.1 source build, Vampcode checks GitHub shortly after startup and every 12 hours for a newer Nocturne release with a Windows installer. **View release** opens GitHub. **Later** dismisses the offer for that launch. The OpenCode engine check runs separately.
 
 ## Build from source
 
-For the published R10.4 snapshot, use [the attached source archive](https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r10.4/Vampcode-Nocturne-R10.4-Source.zip). The vampcode branch tracks development.
+For the published R11.1 snapshot, use [the tagged source archive](https://github.com/Hush4me/Vamp-code/archive/refs/tags/nocturne-r11.1.zip). The vampcode branch tracks development.
 
 On Windows x64, install Bun, Node.js with npm, 7-Zip and NSIS. From the repository root, run:
 
@@ -111,3 +138,5 @@ node --test vampcode/safe-skills/bundle.test.mjs
 The build verifies the upstream desktop and engine archives before packaging. See [the build script](vampcode/build.ps1) for local archive and tool path options.
 
 Vampcode is an independent fork of [OpenCode](https://github.com/anomalyco/opencode). See [LICENSE](LICENSE).
+
+

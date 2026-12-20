@@ -212,3 +212,16 @@ describe("normalizeSessionMessages", () => {
     ])
   })
 })
+
+
+test("only completed compactions get a success divider", () => {
+  for (const status of ["running", "failed"] as const) {
+    const source = [
+      { id: "user", type: "user", text: "continue", files: [], agents: [], time: { created: 1 } },
+      { id: "summary", type: "compaction", status, reason: "auto", time: { created: 2 },
+        error: {type: "provider.free-limit", status: 429, message: "Free usage limit reached"} },
+    ] as SessionMessageInfo[]
+    const result = normalizeSessionMessages("session", source)
+    expect(result.parts.get("user")?.map(part => part.type)).toEqual(["text"])
+  }
+})

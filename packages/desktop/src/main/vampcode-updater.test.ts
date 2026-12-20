@@ -3,7 +3,7 @@ import { readLatestEngine, compareEngineVersions, type EngineRelease } from "./v
 import { createEngineUpdateChecker } from "./vampcode-update-check"
 import { pickStagedEngine, stageReviewedEngine } from "./vampcode-engine-cache"
 
-const version = "2.6.5"
+const version = "2.6.7"
 const sha256 = "9e8edcbf47798ad89b9b788c50d2a7a967a73f6ddddb2b6e6d90d7fc945a1197"
 const name = "opencode-windows-x64-baseline.zip"
 const url = "https://github.com/anomalyco/opencode/releases/download/v" + version + "/" + name
@@ -19,7 +19,7 @@ describe("official stable releases", () => {
   test("sorts version parts numerically", () => {
     expect(compareEngineVersions("2.6.10", "2.6.9")).toBeGreaterThan(0)
     expect(compareEngineVersions("2.9.99", "2.10.0")).toBeLessThan(0)
-    expect(compareEngineVersions("2.6.4", "2.6.4")).toBe(0)
+    expect(compareEngineVersions("2.6.6", "2.6.6")).toBe(0)
   })
   test("selects the canonical checked engine asset", async () => {
     expect(await readLatestEngine(fixture(release))).toEqual(latest)
@@ -27,7 +27,7 @@ describe("official stable releases", () => {
   for (const payload of [
     { ...release, draft: true },
     { ...release, prerelease: true },
-    { ...release, tag_name: "v2.6.5-rc.1" },
+    { ...release, tag_name: "v2.6.7-rc.1" },
     { ...release, tag_name: "v2.06.5" },
     { ...release, assets: [] },
   ]) {
@@ -40,7 +40,7 @@ describe("official stable releases", () => {
     [{ ...asset, digest: null }],
     [{ ...asset, size: 300 * 1024 * 1024 }],
     [{ ...asset, browser_download_url: url.replace("github.com", "github.com.example.org") }],
-    [{ ...asset, browser_download_url: url.replace("v2.6.5", "v2.6.4") }],
+    [{ ...asset, browser_download_url: url.replace("v2.6.7", "v2.6.6") }],
   ]) {
     test("rejects unsafe asset metadata: " + JSON.stringify(assets).slice(-66), async () => {
       await expect(readLatestEngine(fixture({ ...release, assets }))).rejects.toThrow()
@@ -75,13 +75,13 @@ describe("safe engine update checks", () => {
     const first = check.check()
     expect(check.check()).toBe(first)
     resolve(latest)
-    expect(await first).toEqual({ kind: "staged", current: "2.6.4", latest: "2.6.5" })
+    expect(await first).toEqual({ kind: "staged", current: "2.6.6", latest: "2.6.7" })
     expect(read).toHaveBeenCalledTimes(1)
     expect(stage).toHaveBeenCalledWith(latest)
   })
   test("never stages an equal or older version", async () => {
     const stage = mock(async () => true)
-    for (const version of ["2.6.4", "2.6.3"]) {
+    for (const version of ["2.6.6", "2.6.3"]) {
       expect((await createEngineUpdateChecker({ read: async () => ({ ...latest, version }), stage }).check()).kind)
         .toBe("current")
     }
@@ -93,7 +93,7 @@ describe("safe engine update checks", () => {
       read: async () => latest,
       stage: (item) => stageReviewedEngine(invalidPath, item),
     }).check()
-    expect(status).toEqual({ kind: "waiting", current: "2.6.4", latest: "2.6.5" })
+    expect(status).toEqual({ kind: "waiting", current: "2.6.6", latest: "2.6.7" })
     expect(await pickStagedEngine(invalidPath)).toBeUndefined()
   })
   test("caches failures and permits another check after cooldown", async () => {
@@ -110,3 +110,4 @@ describe("safe engine update checks", () => {
     expect(stage).toHaveBeenCalledTimes(2)
   })
 })
+

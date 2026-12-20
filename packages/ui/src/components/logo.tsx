@@ -1,4 +1,5 @@
 import { createSignal, For, Show, onMount, onCleanup, type ComponentProps } from "solid-js"
+import { cathedral } from "./red-cathedral"
 import { animatedScene } from "../theme/vampcode-scenes"
 import { nightfallBitmap, paintNightfallScene } from "./nightfall-scenes"
 import etherealConcept from "./ethereal-concept.png"
@@ -45,6 +46,7 @@ export function Nightfall() {
       ctx.globalAlpha = 1
       ctx.clearRect(0,0,w,h)
       const theme = document.documentElement.dataset.theme
+      if (theme === "vampcode" || !theme) return cathedral(ctx,w,h,elapsed)
       const scene = animatedScene(theme)
       if (scene) {
         paintNightfallScene(ctx, scene, w, h, elapsed)
@@ -284,18 +286,36 @@ const VampcodeLogo = (props: { class?: string; arrivalTarget?: boolean }) => (
 export const Logo = (props: { class?: string; arrivalTarget?: boolean }) => {
   if (!props.arrivalTarget) return <VampcodeLogo {...props} />
   const [ethereal, setEthereal] = createSignal(false)
+  const [red, setRed] = createSignal(false)
   onMount(() => {
     const root = document.documentElement
-    const sync = () => setEthereal(root.dataset.theme === "vampcode-ethereal")
+    const sync = () => {
+      setEthereal(root.dataset.theme === "vampcode-ethereal")
+      setRed(root.dataset.theme === "vampcode")
+    }
     const observer = new MutationObserver(sync)
     observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] })
     sync()
     onCleanup(() => observer.disconnect())
   })
-  return <Show when={ethereal()} fallback={<VampcodeLogo {...props} />}>
+  return <Show when={ethereal()} fallback={<Show when={red()} fallback={<VampcodeLogo {...props} />}>
+    <svg class={props.class} data-component="cathedral-mark" viewBox="0 0 600 130" role="img" aria-label="Vampcode" fill="white" fill-rule="evenodd">
+      <path data-slot="wordmark-initial" data-arrival-target="" fill="#ed001d" d="M2 1L45 31L72 89L98 31L142 1L72 129Z"/>
+      <path d="M108 98L140 44H154L187 98H173L166 87H129L122 98ZM135 76H160L147 55Z"/>
+      <path d="M193 98V44H205L228 68L251 44H263V98H251V61L228 85L205 61V98Z"/>
+      <path d="M273 98V44H321L332 55V70L321 81H285V98ZM285 55V70H316L320 66V59L316 55Z"/>
+      <path d="M397 44L388 55H354L350 59V83L354 87H388L397 98H349L338 87V55L349 44Z"/>
+      <path d="M413 44H447L458 55V87L447 98H413L402 87V55ZM418 55L414 59V83L418 87H442L446 83V59L442 55Z"/>
+      <path d="M468 44H511L527 60V82L511 98H468ZM480 55V87H506L515 78V64L506 55Z"/>
+      <path d="M537 44H597L588 55H549V65H590L582 76H549V87H588L597 98H537Z"/>
+    </svg>
+  </Show>}>
     <svg class={props.class} data-component="ethereal-wordmark" viewBox="494 324 686 93" role="img" aria-label="Ethereal">
       <image href={etherealConcept} x="0" y="0" width="1672" height="941" />
       <path data-slot="wordmark-initial" data-arrival-target="" fill="transparent" d="M494 324H577V417H494Z" />
     </svg>
   </Show>
 }
+
+
+

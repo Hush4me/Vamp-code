@@ -18,7 +18,7 @@ $installer = if ($Output) {
   if (Test-Path -LiteralPath $path) { throw 'The requested output already exists' }
   $path
 } else {
-  Join-Path $repo 'Vampcode-Nocturne-2.6.4-Safe-Skills-Preview-x64.exe'
+  Join-Path $repo 'Vampcode-Nocturne-2.6.6-Safe-Skills-Preview-x64.exe'
 }
 if ($DesktopInstaller) { $DesktopInstaller = (Resolve-Path -LiteralPath $DesktopInstaller).Path }
 if ($EngineArchive) { $EngineArchive = (Resolve-Path -LiteralPath $EngineArchive).Path }
@@ -58,11 +58,11 @@ try {
   if ($EngineArchive) {
     Copy-Item -LiteralPath (Resolve-Path -LiteralPath $EngineArchive).Path -Destination $engineZip
   } else {
-    Invoke-WebRequest -UseBasicParsing 'https://github.com/anomalyco/opencode/releases/download/v2.6.4/opencode-windows-x64-baseline.zip' -OutFile $engineZip
+    Invoke-WebRequest -UseBasicParsing 'https://github.com/anomalyco/opencode/releases/download/v2.6.6/opencode-windows-x64-baseline.zip' -OutFile $engineZip
   }
-  $engineSha = '9e8edcbf47798ad89b9b788c50d2a7a967a73f6ddddb2b6e6d90d7fc945a1197'
+  $engineSha = '54bb4740b05b2be103e7dfaea15add8069a36eeffd4c3fbb940a69c2f1a0fa15'
   if ((Get-FileHash -LiteralPath $engineZip -Algorithm SHA256).Hash -ne $engineSha) {
-    throw 'OpenCode 2.6.4 engine checksum mismatch'
+    throw 'OpenCode 2.6.6 engine checksum mismatch'
   }
   $engine = Join-Path $build 'engine'
   Expand-Archive -LiteralPath $engineZip -DestinationPath $engine
@@ -76,3 +76,4 @@ try {
 } finally {
   Pop-Location
 }
+

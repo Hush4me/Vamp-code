@@ -28,7 +28,11 @@ export function NewHome() {
         thumbContainer={scroll.viewport.thumbTrack}
         thumbHoverTarget={scroll.viewport.hoverTarget}
         viewportRef={scroll.viewport.setViewport}
-        onScroll={(event) => scroll.viewport.update(event.currentTarget.scrollTop)}
+        onScroll={(event) => {
+          const top = event.currentTarget.scrollTop
+          event.currentTarget.classList.toggle("vc-home-scrolled", top > 0)
+          scroll.viewport.update(top)
+        }}
         onWheel={scroll.viewport.containOuterWheel}
       >
         <div
@@ -51,3 +55,4 @@ export function NewHome() {
     </div>
   )
 }
+

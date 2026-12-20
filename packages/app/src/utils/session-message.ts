@@ -104,7 +104,7 @@ export function normalizeSessionMessages(sessionID: string, source: readonly Ses
       parts.set(message.id, assistantParts(sessionID, message))
       return
     }
-    if (message.type !== "compaction" || !parentID) return
+    if (message.type !== "compaction" || message.status !== "completed" || !parentID) return
     parts.set(parentID, [
       ...(parts.get(parentID) ?? []),
       {
@@ -364,3 +364,4 @@ function toolPart(sessionID: string, messageID: string, tool: SessionMessageAssi
     metadata: { providerState: tool.providerState, providerResultState: tool.providerResultState },
   }
 }
+

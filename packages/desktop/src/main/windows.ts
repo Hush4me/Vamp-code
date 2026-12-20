@@ -200,6 +200,7 @@ export function createMainWindow(id: string = randomUUID()) {
     },
   })
 
+  wireBrowser(win)
   allowRendererPermissions(win)
   wireWindowRecovery(win, id)
   wireNavigationPolicy(win)
@@ -251,7 +252,8 @@ export function openLocalFileURL(value: string) {
 
 function wireNavigationPolicy(win: BrowserWindow) {
   win.webContents.setWindowOpenHandler(({ url }) => {
-    if (!isRendererUrl(url)) openExternalURL(url)
+    if (url === "vampcode://browser/") openBrowser(win)
+    else if (!isRendererUrl(url)) openExternalURL(url)
     return { action: "deny" }
   })
   // Renderer reloads (window.location.reload) navigate to the app's own URL
@@ -558,3 +560,6 @@ function upsertKeyValue(obj: Record<string, any>, keyToChange: string, value: an
   // Insert at end instead
   obj[keyToChange] = value
 }
+
+import { openBrowser, wireBrowser } from "./browser"
+

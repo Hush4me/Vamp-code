@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/desktop-theme.json",
-  "name": "Blood Moon",
+  "name": "Red Cathedral",
   "id": "vampcode",
   "light": {
     "palette": {
@@ -75,3 +75,4 @@
     }
   }
 }
+

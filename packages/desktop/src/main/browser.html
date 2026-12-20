@@ -1,0 +1,58 @@
+<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Vampcode Browser</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101013;color:#f4f1f2;font:13px "Segoe UI";color-scheme:dark}
+nav,section{display:flex;align-items:center;gap:4px;padding:0 10px;height:46px}
+section{border-bottom:1px solid #33333a;padding-bottom:5px}
+input,button,select{font:inherit;color:inherit;background:transparent;border:0;border-radius:5px;height:31px;padding:0 9px;min-width:0}
+button,select{cursor:pointer;white-space:nowrap}button:hover,select:hover,[aria-pressed=true]{background:#382129;color:#ff9dae}
+input,option{background:#1f1f25}input:focus-visible,:focus-visible{outline:1px solid #ff3859}
+#location{flex:1;font:13px Consolas}#find{width:15vw}output{color:#ff9dae;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{margin:19vh auto;width:440px}h1{font-size:29px;letter-spacing:-1px;margin:18px 0 8px}p{color:#aaaab4;line-height:1.6}
+main button{background:#23232a;font-family:Consolas;margin-right:5px}
+b{display:block;width:42px;height:36px;background:#ff3859;clip-path:polygon(0 0,35% 11%,50% 56%,65% 11%,100% 0,80% 72%,80% 44%,50% 100%,20% 44%,20% 72%)}
+body.busy:before{content:"";position:absolute;top:90px;height:2px;background:#ff3859;width:30%;animation:load 1s infinite alternate ease-in-out}
+@keyframes load{from{left:0}to{left:70%}}@media(prefers-reduced-motion:reduce){body.busy:before{animation:none}}
+</style>
+<nav><button data-act="back" title="Back">←</button><button data-act="forward" title="Forward">→</button><button data-act="reload" title="Reload (Ctrl+Shift+R bypasses cache)">↻</button>
+<datalist id="recent"></datalist><input list="recent" autofocus id="location" aria-label="Address" placeholder="Paste a URL or enter localhost:3000"><button data-act="go">Go</button><button data-act="copy">Copy URL</button></nav>
+<section>
+<select data-act="width" aria-label="Viewport"><option value="0">Full width</option><option value="390">390 px</option><option value="768">768 px</option></select>
+<select data-act="zoom" aria-label="Zoom"><option value="75">75%</option><option value="90">90%</option><option value="100" selected>100%</option><option value="125">125%</option><option value="150">150%</option></select>
+<button data-act="shot">Copy image</button><button data-act="mute" aria-pressed="false">Mute</button><button data-act="pin" aria-pressed="false">Stay on top</button><input id="find" placeholder="Find in page" type="search" aria-label="Find in page"><output></output></section>
+<main><b></b><h1>Preview a running app</h1><p>Choose a local port or enter a web address above.<br>Ctrl+L selects the address. Ctrl+F searches the page.</p>
+<button data-act="go">localhost:3000</button><button data-act="go">localhost:5173</button><button data-act="go">localhost:8080</button></main>
+<script>
+const el=s=>document.querySelector(s),addr=el('#location'),find=el('#find'),statusText=el('output')
+function send(action,value=''){window.open('vcbar://'+action+'/?q='+encodeURIComponent(value))}
+document.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+ const action=btn.dataset.act
+ if(action==='pin'||action==='mute')btn.ariaPressed=String(btn.ariaPressed!=='true')
+ send(action,btn.closest('main')?btn.textContent:addr.value)
+})
+document.querySelectorAll('select').forEach(box=>box.onchange=()=>send(box.dataset.act,box.value))
+addr.onkeydown=e=>{if(e.key==='Enter')send('go',addr.value)}
+find.onkeydown=e=>{if(e.key==='Enter')send('find',find.value)}
+find.oninput=()=>{if(!find.value)send('find')}
+window.receive=([action,value])=>{
+ if(action==='status')statusText.textContent=value
+ if(action==='url'){
+   addr.value=value
+   const list=el('#recent')
+   const url=new URL(value)
+   if(url.protocol.startsWith('http')&&!url.username&&!url.password){
+     const entry=url.origin+url.pathname
+     for(const item of Array.from(list.options))if(item.value===entry)item.remove()
+     list.prepend(new Option('',entry))
+     if(list.options.length>20)list.lastChild.remove()
+   }
+ }
+ if(action==='location'||action==='find'){el('#'+action).focus();el('#'+action).select()}
+ if(action==='loading'||action==='stop'){
+ const busy=action==='loading',btn=el('nav button:nth-child(3)')
+ document.body.classList.toggle('busy',busy)
+ if(busy)statusText.textContent=''
+ btn.title=busy?'Stop':'Reload';btn.textContent=busy?'×':'↻';btn.dataset.act=busy?'stop':'reload'
+ }}
+</script>
+

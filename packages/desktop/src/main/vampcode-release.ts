@@ -1,5 +1,5 @@
 export const ENGINE_REPOSITORY = "anomalyco/opencode"
-export const BUNDLED_ENGINE_VERSION = "2.6.4"
+export const BUNDLED_ENGINE_VERSION = "2.6.6"
 const ASSET = "opencode-windows-x64-baseline.zip"
 const MAX_ASSET_BYTES = 256 * 1024 * 1024
 const STABLE = /^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/
@@ -75,3 +75,4 @@ export async function readLatestEngine(fetcher: typeof fetch = fetch): Promise<E
   }
   return { version, url, sha256: digest[0].slice(7).toLowerCase(), size: asset.size }
 }
+

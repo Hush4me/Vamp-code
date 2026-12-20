@@ -46,6 +46,16 @@ export function NewSessionView(props: {
               <PromptInputV2Composer controller={props.input} />
               <div class="vc-session-tools">
                 <SkillLibrary focus={props.input.restoreFocus} />
+                <Show when={navigator.userAgent.includes("Electron")}>
+                  <button class="vc-skills vc-browser" type="button" title="Open browser (Ctrl+Shift+B)" onClick={() => window.open("vampcode://browser/")}>
+                    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="8" cy="8" r="7"/><ellipse cx="8" cy="8" rx="3" ry="7"/><path d="M1 8h14"/></svg>
+                    Browser
+                  </button>
+                </Show>
+              <button type="button" class="vc-skills vc-open-project" onClick={() => props.project.add()}>
+                <svg width="24" height="20" viewBox="0 0 24 20" stroke="currentColor" fill="none" stroke-width="1.5" aria-hidden="true"><path d="M1 3Q1 1 3 1H9L12 4H21Q23 4 23 6V17Q23 19 21 19H3Q1 19 1 17Z"/></svg>
+                Open project
+              </button>
               <Show when={props.project.empty()}>
                 <PromptProjectAddButton controller={props.project} />
               </Show>
@@ -165,3 +175,5 @@ function ProviderTip() {
     </Show>
   )
 }
+
+
