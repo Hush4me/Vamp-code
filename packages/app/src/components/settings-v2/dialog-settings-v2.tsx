@@ -88,7 +88,7 @@ export const DialogSettings: Component<{
               </div>
             </div>
             <div class="settings-v2-nav-footer">
-              <span>{language.t("app.name.desktop")}</span>
+              <span>Vampcode by vice</span>
               <span>v{platform.version}</span>
             </div>
           </div>

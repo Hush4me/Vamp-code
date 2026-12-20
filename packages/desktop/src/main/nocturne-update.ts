@@ -1,6 +1,6 @@
 
 
-export const currentPreview = "nocturne-r11.1"
+export const currentPreview = "nocturne-r11.2"
 const repo = "Hush4me/Vamp-code"
 function version(tag: string) {
   const match = /^nocturne-?r([1-9]\d{0,5})(?:\.(\d{1,5}))?$/i.exec(tag)

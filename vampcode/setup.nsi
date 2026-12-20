@@ -26,11 +26,13 @@ SetCompressor /SOLID zlib
 !endif
 OutFile "${OUTPUT}"
 InstallDir "${HOME}"
-BrandingText " "
-VIProductVersion "1.4.1.0"
+BrandingText "Vampcode by vice"
+VIProductVersion "1.4.2.0"
 VIAddVersionKey "ProductName" "Vampcode"
+VIAddVersionKey "CompanyName" "vice and Vampcode contributors"
+VIAddVersionKey "Comments" "Vampcode by vice | https://github.com/Hush4me/Vamp-code"
 VIAddVersionKey "FileDescription" "Vampcode for Windows Setup"
-VIAddVersionKey "FileVersion" "1.4.1"
+VIAddVersionKey "FileVersion" "1.4.2"
 VIAddVersionKey "LegalCopyright" "Vampcode and OpenCode contributors"
 InstallColors F8F7F7 0D0D10
 !define MUI_ICON "art\vampcode.ico"
@@ -99,8 +101,8 @@ Section
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\Vampcode Safe Skills Preview.lnk" "$INSTDIR\app\Vampcode.exe"
   WriteRegStr HKCU "${KEY}" "DisplayName" "Vampcode Safe Skills Preview"
-  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.4.1"
-  WriteRegStr HKCU "${KEY}" "Publisher" "Vampcode"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.4.2"
+  WriteRegStr HKCU "${KEY}" "Publisher" "vice and Vampcode contributors"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\app\Vampcode.exe"
   WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'

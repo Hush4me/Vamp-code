@@ -1,12 +1,18 @@
-<h1 align="center">Vampcode · Nocturne R11.1 Red Cathedral</h1>
+<h1 align="center">Vampcode · Nocturne R11.2 Red Cathedral</h1>
 
-<p align="center">A Windows coding workspace built on OpenCode. Choose a model, tune its reasoning effort and bring your project instructions into chat.</p>
+<p align="center"><strong>Vampcode by vice</strong> · Built on <a href="https://github.com/anomalyco/opencode">OpenCode</a></p>
 
-<p align="center"><a href="https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r11.1/Vampcode-Nocturne-R11.1-Red-Cathedral-x64.exe"><strong>Download R11.1 for Windows x64</strong></a> · <a href="https://github.com/Hush4me/Vamp-code/releases/tag/nocturne-r11.1">Release notes</a> · <a href="#skills">Skills</a> · <a href="#build-from-source">Build</a></p>
+<p align="center">A Windows coding workspace. Choose a model, tune its reasoning effort and bring your project instructions into chat.</p>
+
+<p align="center"><a href="https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r11.2/Vampcode-Nocturne-R11.2-vice-x64.exe"><strong>Download R11.2 for Windows x64</strong></a> · <a href="https://github.com/Hush4me/Vamp-code/releases/tag/nocturne-r11.2">Release notes</a> · <a href="#skills">Skills</a> · <a href="#build-from-source">Build</a></p>
 
 <p align="center"><img src="vampcode/showcase/red-cathedral.jpg" alt="Red Cathedral and the new session controls in Vampcode for Windows" width="100%" /></p>
 
-## What changed in R11.1
+## What changed in R11.2
+
+**Vampcode by vice** now appears in Settings beside the version. The Windows app and installer also include the vice credit and a link to this repository in their file properties. To verify your download, compare its SHA-256 with the value below.
+
+## Red Cathedral in R11.1
 
 **Red Cathedral replaces Blood Moon.** Ravens cross the spires, embers rise through the fog and the doorway pulses against the wet steps. The scene keeps moving during chat. A new wordmark sits above a wider composer with a crimson send button.
 
@@ -114,19 +120,19 @@ See [source notices](vampcode/notices) and [guide attribution](vampcode/safe-ski
 
 ## Install and update
 
-Close Vampcode Safe Skills Preview and run the unsigned Windows x64 installer. Windows still lists this release as Vampcode Safe Skills Preview. Verify the R11.1 download with PowerShell.
+Close Vampcode Safe Skills Preview and run the unsigned Windows x64 installer. Windows still lists this release as Vampcode Safe Skills Preview. Verify the R11.2 download with PowerShell.
 
 ```powershell
-Get-FileHash .\Vampcode-Nocturne-R11.1-Red-Cathedral-x64.exe -Algorithm SHA256
+Get-FileHash .\Vampcode-Nocturne-R11.2-vice-x64.exe -Algorithm SHA256
 ```
 
-Expected SHA-256 for R11.1 is `75935A124654BB12D5986C5A1951C4E0C5DB8592E032C6163FFD5A70B772A48A`.
+Expected SHA-256 for R11.2 is `5240E286DFC06F99C455BA8C20597E08DA8A8E67CCCE0B4B593A25D8ED747355`.
 
 R10 and earlier require a manual upgrade. Starting with the R10.1 source build, Vampcode checks GitHub shortly after startup and every 12 hours for a newer Nocturne release with a Windows installer. **View release** opens GitHub. **Later** dismisses the offer for that launch. The OpenCode engine check runs separately.
 
 ## Build from source
 
-For the published R11.1 snapshot, use [the tagged source archive](https://github.com/Hush4me/Vamp-code/archive/refs/tags/nocturne-r11.1.zip). The vampcode branch tracks development.
+For the published R11.2 snapshot, use [the tagged source archive](https://github.com/Hush4me/Vamp-code/archive/refs/tags/nocturne-r11.2.zip). The vampcode branch tracks development.
 
 On Windows x64, install Bun, Node.js with npm, 7-Zip and NSIS. From the repository root, run:
 
