@@ -38,7 +38,7 @@ describe("theme preload", () => {
   test("retains every added theme and its atmosphere before the renderer mounts", async () => {
     const registry = await Bun.file(new URL("../../ui/src/theme/vampcode-scenes.ts", import.meta.url)).text()
     const ids = [...registry.matchAll(/id: "(vampcode-[^"]+)"/g)].map((match) => match[1]!)
-    expect(ids).toHaveLength(5)
+    expect(ids).toHaveLength(6)
     for (const id of ids) {
       localStorage.setItem("opencode-theme-id", id)
       run()

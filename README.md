@@ -1,12 +1,14 @@
-<h1 align="center">Vampcode · Nocturne R10</h1>
+<h1 align="center">Vampcode · Nocturne R10.3</h1>
 
 <p align="center">A Windows coding workspace built on OpenCode. Choose a model, tune its reasoning effort and bring your project instructions into chat.</p>
 
-<p align="center"><a href="https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r10/Vampcode-Nocturne-R10-Grunge-x64.exe"><strong>Download R10 for Windows x64</strong></a> · <a href="https://github.com/Hush4me/Vamp-code/releases/tag/nocturne-r10">Release notes</a> · <a href="#skills">Skills</a> · <a href="#build-from-source">Build</a></p>
+<p align="center"><a href="https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r10.3/Vampcode-Nocturne-R10.3-Windows-x64.exe"><strong>Download R10.3 for Windows x64</strong></a> · <a href="https://github.com/Hush4me/Vamp-code/releases/tag/nocturne-r10.3">Release notes</a> · <a href="#skills">Skills</a> · <a href="#build-from-source">Build</a></p>
 
-## Nine animated themes
+<p align="center"><img src="vampcode/showcase/ethereal-r103.jpg" alt="Ethereal theme with a folded blue wordmark and a pane of refracting glass" width="100%" /></p>
 
-Choose a theme in Settings. The original four scenes use moonlight, weather and silhouettes. Five abstract scenes use the cuts in Vampcode’s V to frame the composer. These loops show the scratch-free R10.1 development build with a local test model. R10 includes a distressed overlay.
+## Ten animated themes
+
+Choose **Ethereal** in Settings for drifting glass and an upright wordmark above the composer. The nine themes below range from Blood Moon’s red skyline to Afterimage’s moving contours.
 
 <table>
 <tr>
@@ -32,7 +34,8 @@ Choose a theme in Settings. The original four scenes use moonlight, weather and 
 2. Connect a provider and pick a model. Open the effort dial beside the prompt to choose a reasoning level supported by that model. Provider limits and billing still apply.
 3. Open **Auto** to edit your project’s AGENTS.md instructions. Save them and enable Auto to include them on the first turn of a new session. Keep credentials out of this text.
 4. Enable **Persistent** to ask the model to keep working until it verifies the result or finds a blocker. Tool permissions still apply.
-5. Use the file tree, session history, terminal and change review to inspect work as it happens.
+5. Type `/btw` followed by a question to open a separate answer without adding a turn to the main chat.
+6. Use the file tree, session history, terminal and change review to inspect work as it happens.
 
 ## Skills
 
@@ -47,7 +50,7 @@ Open **Skills**, search by task or filter by category, then select **Add to prom
 | Crackme | Study control flow in an educational exercise. |
 | Z-Word | Compare a local decompiler listing with the original binary. |
 
-### R10.1 development library
+### 1,717 searchable guides
 
 The expanded picker contains **1,717 guides** including the six above. Related references are grouped for the engine so it can load one guide at a time.
 
@@ -69,19 +72,19 @@ See [source notices](vampcode/notices) and [guide attribution](vampcode/safe-ski
 
 ## Install and update
 
-Close Vampcode Safe Skills Preview and run the unsigned Windows x64 installer. The preview has its own installation directory. Verify the R10 download with PowerShell.
+Close Vampcode Safe Skills Preview and run the unsigned Windows x64 installer. The preview has its own installation directory. Verify the R10.3 download with PowerShell.
 
 ```powershell
-Get-FileHash .\Vampcode-Nocturne-R10-Grunge-x64.exe -Algorithm SHA256
+Get-FileHash .\Vampcode-Nocturne-R10.3-Windows-x64.exe -Algorithm SHA256
 ```
 
-Expected R10 SHA-256 is `aba0d8dcd404261408f1dae7e49f616fdb55fa492cb246ef5655a5d836f2c0d5`.
+Expected R10.3 SHA-256 is `7e0ef4c9879594558ef1f2e3b3ada412a0cf2b332825bdc4be01731ccfb84e5a`.
 
 R10 and earlier require a manual upgrade. Starting with the R10.1 source build, Vampcode checks GitHub shortly after startup and every 12 hours for a newer Nocturne preview with a Windows installer. **View release** opens GitHub. **Later** dismisses the offer for that launch. The OpenCode engine check runs separately.
 
 ## Build from source
 
-For the published R10 snapshot, use [the attached R10 source archive](https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r10/Vampcode-Nocturne-R10-Grunge-Source.zip). The vampcode branch tracks development.
+For the published R10.3 snapshot, use [the attached source archive](https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r10.3/Vampcode-Nocturne-R10.3-Source.zip). The vampcode branch tracks development.
 
 On Windows x64, install Bun, Node.js with npm, 7-Zip and NSIS. From the repository root, run:
 

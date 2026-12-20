@@ -4,6 +4,7 @@
 
   var classicIds = ["vampcode", "vampcode-aurora", "vampcode-eclipse", "vampcode-rain"]
   var animatedIds = [
+    "vampcode-ethereal",
     "vampcode-vesper",
     "vampcode-razor-silk",
     "vampcode-molten-edge",

@@ -4,6 +4,7 @@ RequestExecutionLevel user
 SetCompressor /SOLID zlib
 !include "MUI2.nsh"
 !include "x64.nsh"
+!include "FileFunc.nsh"
 
 !define APPID "io.vampcode.desktop.safe-skills-preview"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPID}"
@@ -58,6 +59,12 @@ Page custom VcFinish VcFinishLeave
 !include "installer-ui.nsh"
 
 Function .onInit
+  ${GetParameters} $0
+  ${GetOptions} $0 "/UPDATE" $1
+  ${IfNot} ${Errors}
+    Sleep 2500
+  ${EndIf}
+  ClearErrors
   ${IfNot} ${RunningX64}
     MessageBox MB_ICONSTOP|MB_OK "Vampcode needs 64-bit Windows." /SD IDOK
     Abort
@@ -100,6 +107,12 @@ Section
   WriteRegStr HKCU "${KEY}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
   WriteRegDWORD HKCU "${KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
+  ${GetParameters} $0
+  ${GetOptions} $0 "/UPDATE" $1
+  ${IfNot} ${Errors}
+    Exec '"$INSTDIR\app\Vampcode.exe"'
+  ${EndIf}
+  ClearErrors
   !endif
 SectionEnd
 

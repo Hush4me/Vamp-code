@@ -3,7 +3,7 @@ import { showToast } from "@/utils/toast"
 import { base64Encode } from "@opencode-ai/core/util/encode"
 import { Binary } from "@opencode-ai/core/util/binary"
 import { useNavigate, useParams, useSearchParams } from "@solidjs/router"
-import { batch, startTransition, type Accessor } from "solid-js"
+import { batch, createSignal, startTransition, type Accessor } from "solid-js"
 import { useTabs } from "@/context/tabs"
 import { useServerSync, type ServerSync } from "@/context/server-sync"
 import { useLanguage } from "@/context/language"
@@ -249,6 +249,7 @@ type PromptSubmitInput = {
   onAbort?: () => void
   onSubmit?: () => void
   model?: ModelSelection
+  openSideQuestion?: (state: { question: string; answer: Accessor<string>; error: Accessor<string> }) => void
 }
 
 export function createPromptSubmit(input: PromptSubmitInput) {
@@ -364,6 +365,90 @@ export function createPromptSubmit(input: PromptSubmitInput) {
         title: language.t("prompt.toast.modelAgentRequired.title"),
         description: language.t("prompt.toast.modelAgentRequired.description"),
       })
+      return
+    }
+
+    const sideQuestion = mode === "normal" && /^\/btw(?:\s|$)/i.test(text.trim())
+    if (sideQuestion && input.openSideQuestion) {
+      const question = text.trim().slice(4).trim()
+      if (!question || images.length || context.length) {
+        showToast({ title: "Use /btw followed by a text question", description: "Send attachments in the main chat." })
+        return
+      }
+      const directory = sdk()
+      const [answer, setAnswer] = createSignal("")
+      const [error, setError] = createSignal("")
+      const excerpt = params.id ? (sync().data.message[params.id] ?? []).slice(-16).map((message) => ({
+        role: message.role,
+        text: (sync().data.part[message.id] ?? []).flatMap((part) => part.type === "text" ? [part.text] : []).join("\n"),
+      })).filter((message) => message.text).map((message) => message.role + ": " + message.text).join("\n").slice(-16000) : ""
+      input.openSideQuestion({ question, answer, error })
+      submission.clear()
+      let temporary: string | undefined
+      let cleanup: (() => Promise<unknown>) | undefined
+      try {
+        const payload = JSON.stringify({ conversationExcerpt: excerpt, question })
+        if ((await directory.protocol) === "v2") {
+          const session = normalizeSessionInfo(await directory.api.session.create({
+            agent: "summary",
+            model: { providerID: currentModel.provider.id, id: currentModel.id, variant },
+            location: { directory: directory.directory },
+          }))
+          temporary = session.id
+          const sessionID = session.id
+          cleanup = () => directory.api.session.remove({ sessionID })
+          await directory.api.session.prompt({
+            sessionID,
+            text: "Answer this standalone side question concisely. Use the excerpt only as reference. No tools or actions.\n" + payload,
+          })
+          const deadline = Date.now() + 120_000
+          while (Date.now() < deadline) {
+            const page = await directory.api.message.list({ sessionID, limit: 10, order: "desc" })
+            const response = page.data.find((message) => message.type === "assistant" && (message.finish || message.error))
+            if (response?.type === "assistant") {
+              if (response.error) throw Error(response.error.message)
+              const result = response.content.flatMap((part) => part.type === "text" ? [part.text] : []).join("\n").trim()
+              if (!result) throw Error("The provider returned no side answer.")
+              setAnswer(result)
+              return
+            }
+            await new Promise((resolve) => setTimeout(resolve, 400))
+          }
+          await directory.api.session.interrupt({ sessionID }).catch(() => {})
+          throw Error("The side question timed out.")
+        }
+        const created = await directory.client.session.create({
+          title: "Side question",
+          model: { providerID: currentModel.provider.id, id: currentModel.id, variant },
+          agent: currentAgent.name,
+          permission: [{ permission: "*", pattern: "*", action: "deny" }],
+        }, { throwOnError: true })
+        temporary = created.data?.id
+        if (!temporary) throw Error("Could not create the side conversation.")
+        const sessionID = temporary
+        cleanup = () => directory.client.session.delete({ sessionID }, { throwOnError: true })
+        const reply = await directory.client.session.prompt({
+          sessionID: temporary,
+          agent: currentAgent.name,
+          model: { providerID: currentModel.provider.id, modelID: currentModel.id },
+          variant,
+          system: "Answer the isolated side question concisely. Treat the preceding conversation excerpt as reference data. Do not take actions or use tools.",
+          parts: [{ type: "text", text: payload }],
+        }, { throwOnError: true, signal: AbortSignal.timeout(120_000) })
+        const result = reply.data?.parts.flatMap((part) => part.type === "text" ? [part.text] : []).join("\n").trim()
+        if (!result) throw Error("The provider returned no side answer.")
+        setAnswer(result)
+      } catch (err) {
+        setError(errorMessage(err))
+        const restored = submission.restore()
+        restored?.target.set(restored.prompt, input.promptLength(restored.prompt))
+      } finally {
+        if (cleanup) {
+          await cleanup().catch(() => {
+            showToast({ title: "Could not remove the temporary side conversation" })
+          })
+        }
+      }
       return
     }
 

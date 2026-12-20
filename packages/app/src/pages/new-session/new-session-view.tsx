@@ -39,7 +39,7 @@ export function NewSessionView(props: {
         class="relative flex-1 min-h-0 overflow-hidden rounded-[10px] bg-v2-background-bg-deep"
       >
         <Nightfall />
-        <div class="absolute inset-x-0 top-[23%] bottom-14 flex justify-center overflow-y-auto px-6">
+        <div class="vc-ethereal-layout absolute inset-x-0 top-[23%] bottom-14 flex justify-center overflow-y-auto px-6">
           <div class={NEW_SESSION_CONTENT_WIDTH}>
             <Logo arrivalTarget class="mx-auto block w-[min(78%,364px)]" />
             <div class="vamp-composer mt-10 flex flex-col gap-3">

@@ -12,6 +12,7 @@ import { normalizePromptHistoryEntry, promptLength, type PromptHistoryComment } 
 import { createPersistedPromptInputHistory } from "@/components/prompt-input/history-store"
 import { promptDesignPlaceholder, promptPlaceholder } from "@/components/prompt-input/placeholder"
 import { createPromptSubmit } from "@/components/prompt-input/submit"
+import { BtwDialog } from "@/components/prompt-input/btw-dialog"
 import { selectionFromLines, type SelectedLineRange, useFile } from "@/context/file"
 import { useComments } from "@/context/comments"
 import { useCommand } from "@/context/command"
@@ -217,6 +218,7 @@ export function usePromptInputV2Controller(props: PromptInputV2ControllerProps):
     onAbort: props.onAbort,
     onSubmit: props.onSubmit,
     model: props.controls.model.selection,
+    openSideQuestion: (state) => dialog.show(() => <BtwDialog {...state} />),
   })
 
   const referenceDescription = (reference: ReferenceInfo) =>
@@ -288,7 +290,8 @@ export function usePromptInputV2Controller(props: PromptInputV2ControllerProps):
     })),
   ])
   const slashCommands = createMemo(() => [
-    ...sync().data.command.map((item) => ({
+    { id: "builtin.btw", trigger: "btw", title: "Side question", description: "Ask without adding a turn to this conversation", type: "custom" as const },
+    ...sync().data.command.filter((item) => item.name.toLowerCase() !== "btw").map((item) => ({
       id: `custom.${item.name}`,
       trigger: item.name,
       title: item.name,

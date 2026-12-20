@@ -42,6 +42,21 @@ export function paintNightfallScene(c: CanvasRenderingContext2D, scene: Animated
   }
   const pulse = wave(t * .85)
   switch (scene.motion) {
+    case "ethereal":
+      // Small light catches along the edge of the glass leave the composer field clear.
+      for (let i = 0; i < 14; i++) {
+        const progress = wrap(i * .618 + t * .035)
+        const x = 710 + progress * 350
+        const y = 655 - 465 * progress ** 1.7
+        const alpha = .27 * Math.sin(progress * Math.PI) * wave(t * 1.5 + i * 2.4) ** 5
+        const radius = 1 + wave(i) * 1.7
+        c.beginPath()
+        c.arc(x, y, radius, 0, Math.PI * 2)
+        c.globalAlpha = alpha
+        c.fillStyle = edge
+        c.fill()
+      }
+      break
     case "vesper":
       mirror(() => {
         const tip = 505 + pulse * 44

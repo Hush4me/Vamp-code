@@ -1,6 +1,6 @@
 import type { DesktopTheme, HexColor, ThemeVariant } from "./types"
 
-type Motion = "vesper" | "razor-silk" | "molten-edge" | "obsidian" | "afterimage"
+type Motion = "vesper" | "razor-silk" | "molten-edge" | "obsidian" | "afterimage" | "ethereal"
 
 type Scene = {
   id: string
@@ -15,6 +15,7 @@ type Scene = {
 }
 
 export const animatedScenes = [
+  { id: "vampcode-ethereal", name: "Ethereal", motion: "ethereal", night: "#080d20", ground: "#141d39", glow: "#556fc3", lightAccent: "#384d91", darkAccent: "#cad8ff", trace: "#8c9fe6" },
   { id: "vampcode-vesper", name: "Vesper", motion: "vesper", night: "#080608", ground: "#190d11", glow: "#b21938", lightAccent: "#71223d", darkAccent: "#ff657d", trace: "#b21938" },
   { id: "vampcode-razor-silk", name: "Razor Silk", motion: "razor-silk", night: "#080608", ground: "#190d11", glow: "#960e32", lightAccent: "#71223d", darkAccent: "#ff8199", trace: "#960e32" },
   { id: "vampcode-molten-edge", name: "Molten Edge", motion: "molten-edge", night: "#080608", ground: "#190d11", glow: "#bf481b", lightAccent: "#71223d", darkAccent: "#ffaf64", trace: "#bf481b" },

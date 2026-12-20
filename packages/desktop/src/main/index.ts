@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process"
 import { randomUUID } from "node:crypto"
 import { mkdirSync, rmSync } from "node:fs"
 import * as http from "node:http"
@@ -7,7 +8,7 @@ import { join } from "node:path"
 import { getCACertificates, setDefaultCACertificates } from "node:tls"
 import type { Event } from "electron"
 import { app, BrowserWindow, dialog, shell } from "electron"
-import { checkPreview, currentPreview } from "./nocturne-update"
+import { checkPreview, currentPreview, downloadPreview } from "./nocturne-update"
 
 import { Deferred, Effect, Fiber } from "effect"
 import contextMenu from "electron-context-menu"
@@ -355,13 +356,37 @@ const main = Effect.gen(function* () {
       const choice = await dialog.showMessageBox(win, {
         type: "info",
         title: "Vampcode update available",
-        message: "Vampcode " + update.tag.slice(9).toUpperCase() + " is available",
-        detail: "You’re running " + currentPreview.slice(9).toUpperCase() + ". Review the Windows preview on GitHub before installing.",
-        buttons: ["View release", "Later"],
+        message: "Vampcode " + update.tag.replace(/^nocturne-?/i, "").toUpperCase() + " is available",
+        detail: "You’re running " + currentPreview.replace(/^nocturne-?/i, "").toUpperCase() + ".",
+        buttons: update.installer ? ["Download update", "Later", "View release"] : ["View release", "Later"],
         defaultId: 0,
         cancelId: 1,
       })
-      if (choice.response === 0) await shell.openExternal(update.url)
+      if (choice.response === 2 || (choice.response === 0 && !update.installer)) {
+        await shell.openExternal(update.url)
+        return
+      }
+      if (choice.response !== 0 || !update.installer) return
+      try {
+        const file = await downloadPreview(update.installer)
+        const ready = await dialog.showMessageBox({
+          title: "Vampcode update ready",
+          message: "Save your work before installing.",
+          buttons: ["Install and restart", "Later"],
+          defaultId: 1,
+          cancelId: 1,
+        })
+        if (ready.response !== 0) return
+        app.once("quit", () => {
+          const child = spawn(file, ["/S", "/UPDATE"], { detached: true, windowsHide: true, stdio: "ignore" })
+          child.on("error", () => {})
+          child.unref()
+        })
+        app.quit()
+      } catch {
+        offered = ""
+        dialog.showErrorBox("Vampcode update failed", "The installer could not be downloaded or verified. Open the release page to try again.")
+      }
     }
     const checkDesktop = () => void notify().catch(() => {})
     const startup = setTimeout(checkDesktop, 15000)

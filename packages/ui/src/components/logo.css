@@ -104,6 +104,34 @@
 }
 .nightfall .blood-moon { animation: vc-tide 5s ease-in-out infinite alternate; }
 .nightfall .vamp-mist { animation: drift 7s ease-in-out infinite alternate; }
+:root[data-theme="vampcode-ethereal"] .nightfall {
+  background:#05060b;
+}
+:root[data-theme="vampcode-ethereal"] .nightfall::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:url("./ethereal-glass.png") center right / cover no-repeat;
+  transform-origin:100% 85%;
+  animation:ethereal-glass-drift 12s ease-in-out infinite alternate;
+}
+@keyframes ethereal-glass-drift {
+  from { transform:scale(1); opacity:.92; }
+  to { transform:scale(1.045); opacity:1; }
+}
+:root[data-theme="vampcode-ethereal"] .nightfall::after { content:none; }
+:root[data-theme="vampcode-ethereal"] [data-component="session-new-design"] > .nightfall { opacity:1; }
+:root[data-theme="vampcode-ethereal"] [data-component="ethereal-wordmark"] {
+  width:min(88%, 41vw, 690px);
+  mix-blend-mode:screen;
+  overflow:hidden;
+}
+:root[data-theme="vampcode-ethereal"] .vc-ethereal-layout { top:33%; }
+:root[data-theme="vampcode-ethereal"] .vamp-composer { margin-top:clamp(20px, 5vh, 48px); }
+@media (max-width:720px) {
+  :root[data-theme="vampcode-ethereal"] [data-component="ethereal-wordmark"] { width:min(90%, 510px); }
+  :root[data-theme="vampcode-ethereal"] .vc-ethereal-layout { top:27%; }
+}
 @keyframes vc-tide { from {transform:translate(-50%,0)} to {transform:translate(-50%,4%) scale(1.015)} }
 .vamp-composer { animation: rise-in .42s ease-out; }
 @keyframes drift { from { transform:translateX(-9%) } to { transform:translateX(9%) } }

@@ -1,6 +1,7 @@
-import { For, onMount, onCleanup, type ComponentProps } from "solid-js"
+import { createSignal, For, Show, onMount, onCleanup, type ComponentProps } from "solid-js"
 import { animatedScene } from "../theme/vampcode-scenes"
 import { nightfallBitmap, paintNightfallScene } from "./nightfall-scenes"
+import etherealConcept from "./ethereal-concept.png"
 
 const fang = "M12 22L49 32L64 74L79 32L116 22L94 82L94 53L64 111L34 53L34 82Z"
 
@@ -263,7 +264,7 @@ export const Splash = (props: Pick<ComponentProps<"svg">, "ref" | "class">) => (
   </svg>
 )
 
-export const Logo = (props: { class?: string; arrivalTarget?: boolean }) => (
+const VampcodeLogo = (props: { class?: string; arrivalTarget?: boolean }) => (
   <svg data-component="vampcode" class={props.class} viewBox="0 0 217 42" role="img" aria-label="Vampcode">
     <g transform="scale(.328125)">
       <path data-slot="wordmark-initial" data-arrival-target={props.arrivalTarget ? "" : undefined} d={fang} fill="#f42042" />
@@ -279,3 +280,22 @@ export const Logo = (props: { class?: string; arrivalTarget?: boolean }) => (
     </g>
   </svg>
 )
+
+export const Logo = (props: { class?: string; arrivalTarget?: boolean }) => {
+  if (!props.arrivalTarget) return <VampcodeLogo {...props} />
+  const [ethereal, setEthereal] = createSignal(false)
+  onMount(() => {
+    const root = document.documentElement
+    const sync = () => setEthereal(root.dataset.theme === "vampcode-ethereal")
+    const observer = new MutationObserver(sync)
+    observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] })
+    sync()
+    onCleanup(() => observer.disconnect())
+  })
+  return <Show when={ethereal()} fallback={<VampcodeLogo {...props} />}>
+    <svg class={props.class} data-component="ethereal-wordmark" viewBox="494 324 686 93" role="img" aria-label="Ethereal">
+      <image href={etherealConcept} x="0" y="0" width="1672" height="941" />
+      <path data-slot="wordmark-initial" data-arrival-target="" fill="transparent" d="M494 324H577V417H494Z" />
+    </svg>
+  </Show>
+}
