@@ -13,6 +13,7 @@ import { createPersistedPromptInputHistory } from "@/components/prompt-input/his
 import { promptDesignPlaceholder, promptPlaceholder } from "@/components/prompt-input/placeholder"
 import { createPromptSubmit } from "@/components/prompt-input/submit"
 import { BtwDialog } from "@/components/prompt-input/btw-dialog"
+import { workflowShortcuts } from "@/components/prompt-input/workflow-shortcuts"
 import { selectionFromLines, type SelectedLineRange, useFile } from "@/context/file"
 import { useComments } from "@/context/comments"
 import { useCommand } from "@/context/command"
@@ -291,6 +292,8 @@ export function usePromptInputV2Controller(props: PromptInputV2ControllerProps):
   ])
   const slashCommands = createMemo(() => [
     { id: "builtin.btw", trigger: "btw", title: "Side question", description: "Ask without adding a turn to this conversation", type: "custom" as const },
+    ...workflowShortcuts.filter((shortcut) => !sync().data.command.some((item) => item.name === shortcut.trigger))
+      .map((shortcut) => ({ ...shortcut, id: "workflow." + shortcut.trigger, description: "Load a native Vampcode skill", type: "custom" as const })),
     ...sync().data.command.filter((item) => item.name.toLowerCase() !== "btw").map((item) => ({
       id: `custom.${item.name}`,
       trigger: item.name,

@@ -1,0 +1,38 @@
+[
+  {
+    "name": "engineering-implementation-plan",
+    "description": "Plan a scoped implementation across files, data and tests.",
+    "body": "Read the request and trace the normal entry point. List affected boundaries and preserve behavior callers depend on. Break the work into independently verifiable changes in dependency order. Attach a concrete verification command and expected result to each change. Surface choices that change public behavior before editing.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-context-handoff",
+    "description": "Prepare a concise handoff for a fresh chat or collaborator.",
+    "body": "Summarize the goal and current state using exact paths and identifiers. Record decisions with their reasons, changes already made, checks actually run and unresolved failures. Quote only the smallest relevant error. End with the next action and how to verify it. Keep credentials and private data out.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-review-triage",
+    "description": "Respond to code-review findings with reproducible evidence.",
+    "body": "Identify the specific behavior claimed in each finding. Trace callers and inspect the relevant test before agreeing or disputing it. Reproduce valid issues, group findings by impact, and propose the smallest fix. Say which findings were verified and which need a fixture or more evidence.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-review-performance-trace",
+    "description": "Separate confirmed bottlenecks from plausible causes.",
+    "body": "Reproduce the slowdown under a fixed workload. Compare a baseline and current trace with matched inputs and cache conditions. Identify the longest blocking operation and its owning code. Change one thing and repeat the measurement. Report sample conditions and avoid generalizing beyond them.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-accessibility-dialogs",
+    "description": "Verify keyboard and focus behavior of dialogs and overlays.",
+    "body": "Open the dialog with the keyboard and check its accessible name. Verify that focus moves to the right control, Tab stays within the dialog, Escape dismisses it, and focus returns to the trigger. Repeat at narrow width and high zoom, then check that the empty and error states are reachable.",
+    "group": "Software engineering"
+  },
+  {
+    "name": "engineering-safe-feature-rollout",
+    "description": "Plan a reversible rollout for a behavior change.",
+    "body": "State the affected users and what will be measured. Use the project’s existing feature flag or deployment mechanism and preserve a rollback path. Check both flag states and document dependencies that affect rollback. Define a concrete threshold for pausing the rollout and who owns the decision.",
+    "group": "Software engineering"
+  }
+]

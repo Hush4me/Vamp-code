@@ -25,6 +25,7 @@ import { createPromptSubmissionState } from "./submission-state"
 import { normalizeSessionInfo } from "@/utils/session"
 import { Event } from "@opencode-ai/schema/event"
 import { blobDataUrl } from "@/utils/draft-store"
+import { findWorkflow, requestSkill } from "./workflow-shortcuts"
 
 type PendingPrompt = {
   abort: AbortController
@@ -345,11 +346,16 @@ export function createPromptSubmit(input: PromptSubmitInput) {
       prompt: target.current(),
       context: target.context.items().slice(),
     })
-    const currentPrompt = submission.prompt
+    let currentPrompt = submission.prompt
     const context = submission.context
-    const text = currentPrompt.map((part) => ("content" in part ? part.content : "")).join("")
+    let text = currentPrompt.map((part) => ("content" in part ? part.content : "")).join("")
     const images = input.imageAttachments().slice()
     const mode = input.mode()
+    const workflow = mode === "normal" && currentPrompt.every((part) => part.type === "text") && findWorkflow(text)
+    if (workflow && !sync().data.command?.some((item) => item.name.toLowerCase() === workflow.trigger)) {
+      text = requestSkill(workflow.skill) + (workflow.task ? "\n\n" + workflow.task : "")
+      currentPrompt = [{ type: "text", content: text, start: 0, end: text.length }]
+    }
 
     if (text.trim().length === 0 && images.length === 0 && input.commentCount() === 0) {
       if (input.working()) void abort()

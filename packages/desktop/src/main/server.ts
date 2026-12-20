@@ -220,7 +220,7 @@ function createSidecarEnv(): Record<string, string> {
   delete env.DEBUG
   if (app.isPackaged && !env.OPENCODE_CONFIG_CONTENT) {
     env.OPENCODE_CONFIG_CONTENT = JSON.stringify({
-      skills: { paths: [join(process.resourcesPath, "vampcode-skills")] },
+      skills: { paths: [join(process.resourcesPath, "vampcode-native-skills")] },
     })
   }
   if (process.platform === "linux") delete env.LD_PRELOAD

@@ -1,6 +1,7 @@
 import { createMemo, createSignal, For, Show } from "solid-js"
 import { usePrompt } from "@/context/prompt"
 import { promptLength } from "@/components/prompt-input/history"
+import { requestSkill } from "@/components/prompt-input/workflow-shortcuts"
 import "./skill-library.css"
 
 type Guide = { name: string; description: string; body: string; group: string }
@@ -10,6 +11,16 @@ const chunks = import.meta.glob<Guide[]>([
   "../../../../../vampcode/clippy.json",
 ], { import: "default" })
 let loaded: Guide[] | undefined
+const favoriteKey = "vampcode.skills.favorites"
+function readFavorites(): string[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(favoriteKey) ?? "[]")
+    return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []
+  } catch {
+    return []
+  }
+}
+const [favorites, setFavorites] = createSignal(readFavorites())
 
 export function SkillLibrary(props: { focus: () => void }) {
   const prompt = usePrompt()
@@ -20,11 +31,18 @@ export function SkillLibrary(props: { focus: () => void }) {
   const [group, setGroup] = createSignal("")
   const [choice, select] = createSignal<Guide>()
   const [error, setError] = createSignal(false)
+  const [onlyFavorites, setOnlyFavorites] = createSignal(false)
+  const favorite = (name: string) => favorites().includes(name)
+  function toggleFavorite(name: string) {
+    const names = favorite(name) ? favorites().filter((entry) => entry !== name) : [...favorites(), name]
+    setFavorites(names)
+    try { localStorage.setItem(favoriteKey, JSON.stringify(names)) } catch {}
+  }
   const groups = createMemo(() => [...new Set(items().map(item => item.group))].sort())
   const results = createMemo(() => {
     const terms = query().toLowerCase().replaceAll("_","-").trim().split(/\s+/)
     return items().filter(item => {
-      if (group() && group() !== item.group) return false
+      if ((group() && group() !== item.group) || (onlyFavorites() && !favorite(item.name))) return false
       const text = [item.name, item.description, item.group].join(" ").toLowerCase()
       return terms.every(term => text.includes(term))
     })
@@ -46,7 +64,7 @@ export function SkillLibrary(props: { focus: () => void }) {
   function insert(item: Guide) {
     const draft = prompt.current()
     const start = promptLength(draft)
-    const content = (start ? "\n\n" : "") + "Use this guide (" + item.name + "):\n" + item.body + "\n\n"
+    const content = (start ? "\n\n" : "") + requestSkill(item.name) + "\n\n"
     const end = start + content.length
     prompt.set([...draft, { type: "text", start, end, content }], end)
     modal.close()
@@ -72,6 +90,8 @@ export function SkillLibrary(props: { focus: () => void }) {
           <option value="">All categories</option>
           <For each={groups()}>{category => <option value={category}>{category}</option>}</For>
         </select>
+        <label class="vc-skill-favorites"><input type="checkbox" checked={onlyFavorites()}
+          onChange={(event) => setOnlyFavorites(event.currentTarget.checked)} /> Favorites only</label>
       </div>
       <Show when={selected()} fallback={<p class="vc-status">{error() ? "Could not load the bundled skills. Close and reopen to retry." : items().length ? "No matches. Try a shorter search or another category." : "Loading skills…"}</p>}>
         <div class="vc-browser">
@@ -86,7 +106,12 @@ export function SkillLibrary(props: { focus: () => void }) {
                 <strong>{item.description}</strong>
                 <pre>{item.body}</pre>
               </div>
-              <footer><button type="button" onClick={() => insert(item)}>Add to prompt</button></footer>
+              <footer>
+                <button type="button" aria-pressed={favorite(item.name)} onClick={() => toggleFavorite(item.name)}>
+                  {favorite(item.name) ? "Remove favorite" : "Save favorite"}
+                </button>
+                <button type="button" onClick={() => insert(item)}>Use skill in chat</button>
+              </footer>
             </article>
           }</Show>
         </div>

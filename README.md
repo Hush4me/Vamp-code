@@ -1,8 +1,8 @@
-<h1 align="center">Vampcode · Nocturne R10.3</h1>
+<h1 align="center">Vampcode · Nocturne R10.4 Workflows</h1>
 
 <p align="center">A Windows coding workspace built on OpenCode. Choose a model, tune its reasoning effort and bring your project instructions into chat.</p>
 
-<p align="center"><a href="https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r10.3/Vampcode-Nocturne-R10.3-Windows-x64.exe"><strong>Download R10.3 for Windows x64</strong></a> · <a href="https://github.com/Hush4me/Vamp-code/releases/tag/nocturne-r10.3">Release notes</a> · <a href="#skills">Skills</a> · <a href="#build-from-source">Build</a></p>
+<p align="center"><a href="https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r10.4/Vampcode-Nocturne-R10.4-Workflows-x64.exe"><strong>Download R10.4 for Windows x64</strong></a> · <a href="https://github.com/Hush4me/Vamp-code/releases/tag/nocturne-r10.4">Release notes</a> · <a href="#skills">Skills</a> · <a href="#build-from-source">Build</a></p>
 
 <p align="center"><img src="vampcode/showcase/ethereal-r103.jpg" alt="Ethereal theme with a folded blue wordmark and a pane of refracting glass" width="100%" /></p>
 
@@ -39,7 +39,7 @@ Choose **Ethereal** in Settings for drifting glass and an upright wordmark above
 
 ## Skills
 
-Open **Skills**, search by task or filter by category, then select **Add to prompt**. You can edit the inserted text before sending it. These are offline instructions. Tools such as Graphify and Z-Word require separate installations.
+On builds with native skill support, the model can load any bundled skill through OpenCode’s skill tool when it applies. Open **Skills**, search by task or category, then select **Use skill in chat** to request a particular skill. Tools such as Graphify and Z-Word require separate installations.
 
 | R10 guide | When to use it |
 | --- | --- |
@@ -50,9 +50,24 @@ Open **Skills**, search by task or filter by category, then select **Add to prom
 | Crackme | Study control flow in an educational exercise. |
 | Z-Word | Compare a local decompiler listing with the original binary. |
 
-### 1,717 searchable guides
+### 1,723 native skills
 
-The expanded picker contains **1,717 guides** including the six above. Related references are grouped for the engine so it can load one guide at a time.
+The expanded picker contains **1,723 native skills**, including the six above. Save frequent skills as favorites and filter the picker to your saved collection.
+
+### Workflow shortcuts
+
+Type the shortcut followed by your task. A project command with the same name takes priority.
+
+| Shortcut | What it loads |
+| --- | --- |
+| `/plan` | Build an implementation plan with testable steps. |
+| `/debug` | Reproduce a bug and isolate the first failure. |
+| `/review` | Review changes for defects and missing coverage. |
+| `/test` | Write a failing test for the next observable behavior. |
+| `/handoff` | Capture decisions, verification and next actions for another session. |
+| `/verify` | Check the exact build against the requested outcomes. |
+
+Six new engineering skills cover implementation planning, context handoffs, review triage, performance tracing, dialog accessibility, and reversible rollouts.
 
 The engineering collection includes original workflows informed by [Superpowers](https://github.com/obra/superpowers), [Matt Pocock’s skills](https://github.com/mattpocock/skills), [Anthropic’s skills](https://github.com/anthropics/skills) and [Vercel’s agent skills](https://github.com/vercel-labs/agent-skills). Search for systematic debugging, vertical TDD, worktree isolation, verification evidence, requirements interviews, spec slicing, domain modeling, architecture seams, frontend art direction, browser journeys, React waterfalls or component composition.
 
@@ -64,7 +79,7 @@ The engineering collection includes original workflows informed by [Superpowers]
 | Rust | 130 |
 | JavaScript | 90 |
 | TypeScript | 80 |
-| Software engineering | 32 |
+| Software engineering | 38 |
 | Binary analysis | 14 |
 | [Rust Clippy](https://clippy.rust-lang.org/stable/index.html) lint references | 831 |
 
@@ -72,19 +87,19 @@ See [source notices](vampcode/notices) and [guide attribution](vampcode/safe-ski
 
 ## Install and update
 
-Close Vampcode Safe Skills Preview and run the unsigned Windows x64 installer. The preview has its own installation directory. Verify the R10.3 download with PowerShell.
+Close Vampcode Safe Skills Preview and run the unsigned Windows x64 installer. The preview has its own installation directory. Verify the R10.4 download with PowerShell.
 
 ```powershell
-Get-FileHash .\Vampcode-Nocturne-R10.3-Windows-x64.exe -Algorithm SHA256
+Get-FileHash .\Vampcode-Nocturne-R10.4-Workflows-x64.exe -Algorithm SHA256
 ```
 
-Expected R10.3 SHA-256 is `7e0ef4c9879594558ef1f2e3b3ada412a0cf2b332825bdc4be01731ccfb84e5a`.
+Compare the result with the SHA-256 shown with the installer on the release page.
 
 R10 and earlier require a manual upgrade. Starting with the R10.1 source build, Vampcode checks GitHub shortly after startup and every 12 hours for a newer Nocturne preview with a Windows installer. **View release** opens GitHub. **Later** dismisses the offer for that launch. The OpenCode engine check runs separately.
 
 ## Build from source
 
-For the published R10.3 snapshot, use [the attached source archive](https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r10.3/Vampcode-Nocturne-R10.3-Source.zip). The vampcode branch tracks development.
+For the published R10.4 snapshot, use [the attached source archive](https://github.com/Hush4me/Vamp-code/releases/download/nocturne-r10.4/Vampcode-Nocturne-R10.4-Source.zip). The vampcode branch tracks development.
 
 On Windows x64, install Bun, Node.js with npm, 7-Zip and NSIS. From the repository root, run:
 

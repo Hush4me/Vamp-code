@@ -24,9 +24,9 @@ cpSync(resolve(root,"../LICENSE"),join(app,"LICENSE.OpenCode.txt"))
 for (const notice of ["LICENSE.Solid-Sonner.txt", "LICENSE.DndKit-DOM.txt"]) {
   cpSync(join(root, "renderer-notices", notice), join(app, notice))
 }
-installSafeSkills(join(app,"resources","vampcode-skills"))
+installSafeSkills(join(app,"resources","vampcode-native-skills"))
 cpSync(join(root,"vampcode-cli.cmd"),join(app,"vampcode-cli.cmd"))
-installCatalog(join(app,"resources","vampcode-skills"))
+installCatalog(join(app,"resources","vampcode-native-skills"))
 for (const ext of ["ico","png"]) {
   for (const dest of [src,app]) {
     mkdirSync(join(dest,"resources/icons"),{recursive:true})

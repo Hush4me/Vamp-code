@@ -44,7 +44,9 @@
 .vc-library header, .vc-filter, .vc-browser { display:flex; gap:12px; align-items:center; }
 .vc-library h2 { font-weight:600; font-size:19px; }
 .vc-library header button { margin-left:auto; }
-.vc-filter input { flex:1; min-width:0; }
+.vc-filter input[type="search"] { flex:1 1 12rem; min-width:0; }
+.vc-filter { flex-wrap:wrap; }
+.vc-skill-favorites { display:flex; align-items:center; gap:6px; min-height:32px; cursor:pointer; }
 .vc-filter select { max-width:44%; }
 .vc-library :is(input,select,button) {
   background: var(--background-strong);
@@ -61,7 +63,7 @@
 .vc-library article { display:flex; flex:1; min-width:0; flex-direction:column; gap:12px; }
 .vc-library article div { flex:1; padding:5px 12px; overflow:auto; overflow-wrap:anywhere; }
 .vc-library pre { margin-top:12px; white-space:pre-wrap; font:inherit; }
-.vc-library footer { text-align:right; }
+.vc-library footer { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
 .vc-library button:hover,.vc-skills:hover { text-decoration:underline; }
 .vc-library :focus-visible,.vc-skills:focus-visible { outline:2px solid var(--border-focus); outline-offset:-2px; }
 .vc-library[open] { animation:rise-in .18s ease-out; }

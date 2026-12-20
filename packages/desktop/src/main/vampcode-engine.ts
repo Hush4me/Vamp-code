@@ -2,6 +2,19 @@ import { spawn } from "node:child_process"
 import { randomUUID } from "node:crypto"
 import { join } from "node:path"
 
+export function withNativeSkills(raw: string | undefined, skillsPath: string) {
+  // Leave unsupported override formats for the engine to diagnose.
+  try {
+    const config = JSON.parse(raw ?? "{}")
+    if (!config || typeof config !== "object" || Array.isArray(config)) return raw
+    const skills = config.skills ?? []
+    if (!Array.isArray(skills)) return raw
+    return JSON.stringify({ ...config, skills: [...new Set([...skills, skillsPath])] })
+  } catch {
+    return raw
+  }
+}
+
 export function launchEngine(
   executable = join(process.resourcesPath, "opencode-cli.exe"),
   environment: NodeJS.ProcessEnv = process.env,
@@ -12,8 +25,10 @@ export function launchEngine(
     ...environment,
     OPENCODE_PASSWORD: password,
     OPENCODE_SERVER_PASSWORD: password,
-    OPENCODE_CONFIG_CONTENT: environment.OPENCODE_CONFIG_CONTENT ??
-      JSON.stringify({ skills: [join(process.resourcesPath, "vampcode-skills")] }),
+    OPENCODE_CONFIG_CONTENT: withNativeSkills(
+      environment.OPENCODE_CONFIG_CONTENT,
+      join(process.resourcesPath, "vampcode-native-skills"),
+    ),
   }
   const child = spawn(executable,
     ["serve", "--stdio", "--hostname", "127.0.0.1", "--port", "0", "--cors", "oc://renderer"],
