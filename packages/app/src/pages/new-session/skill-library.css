@@ -106,12 +106,26 @@
     left:calc(clamp(12px,3vw,56px) / -2);
   }
   & .vc-workflows::after {left:auto;right:calc(clamp(12px,3vw,56px) / -2)}
-  & .vc-session-tools .vc-browser {position:fixed;right:24px;top:58px;z-index:12;font-size:13px;color:#eee}
-  & .vc-session-tools .vc-browser svg {width:16px;height:16px}
+  & .vc-session-tools button.vc-browser {position:fixed;right:24px;top:58px;z-index:12;font-size:13px;color:#eee}
+  & .vc-session-tools button.vc-browser svg {width:16px;height:16px}
   & .vc-session-tools > div.flex {flex-basis:100%}
   @media (max-height:560px) {
     & .vc-ethereal-layout {top:14%}
-    & .vc-session-tools .vc-browser {position:static}
+    & .vc-session-tools button.vc-browser {position:static}
   }
+}
+
+
+/* Keep the Skills dialog bounded independently of the floating browser control. */
+.vc-library[open] {overflow:hidden;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
+.vc-library .vc-browser {position:static;min-width:0;overflow:hidden}
+.vc-library .vc-browser :is(nav,article,article div) {min-height:0;min-width:0}
+.vc-library article div,.vc-library nav {overscroll-behavior:contain;overflow:auto}
+.vc-library footer {flex-wrap:wrap}
+@media(max-width:640px){
+ .vc-library {padding:12px;width:calc(100vw - 24px);height:calc(100dvh - 24px)}
+ .vc-library .vc-filter select {max-width:100%;min-width:0;flex:1}
+ .vc-library .vc-browser {gap:6px}
+ .vc-library footer button {padding:5px 7px}
 }
 
